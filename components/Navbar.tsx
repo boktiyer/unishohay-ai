@@ -15,6 +15,7 @@ const links = [
   { href: "/chat", key: "nav_chat" },
   { href: "/admission-guide", key: "nav_guide" },
   { href: "/tools", key: "nav_tools" },
+  { href: "/cover-page", key: "nav_cover" },
 ] as const;
 
 export function LangToggle() {

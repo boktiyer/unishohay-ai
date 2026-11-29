@@ -1,0 +1,165 @@
+"use client";
+
+import { Download, FileText, Printer } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
+import CoverPage, { COVER_H, COVER_W, type CoverData } from "./CoverPage";
+import PageShell, { Card } from "./PageShell";
+import { useLang } from "./Providers";
+
+const TYPES = ["Assignment", "Lab Report", "Report", "Project", "Presentation"];
+
+type Key = Exclude<keyof CoverData, "docType">;
+/** key, English label, Bangla label, max length, input type */
+const FIELDS: [Key, string, string, number, string?][] = [
+  ["university", "University Name", "বিশ্ববিদ্যালয়ের নাম", 60],
+  ["courseCode", "Course Code", "কোর্স কোড", 20],
+  ["courseTitle", "Course Title", "কোর্সের নাম", 80],
+  ["number", "Number", "নম্বর", 10],
+  ["submittedTo", "Submitted To", "যাঁর কাছে জমা", 60],
+  ["department", "Department", "বিভাগ", 40],
+  ["studentName", "Student Name", "শিক্ষার্থীর নাম", 60],
+  ["studentId", "Student ID", "স্টুডেন্ট আইডি", 30],
+  ["program", "Program", "প্রোগ্রাম", 40],
+  ["batch", "Batch", "ব্যাচ", 20],
+  ["date", "Date", "তারিখ", 10, "date"],
+];
+
+const T = {
+  en: { title: "Cover Page Generator", sub: "Make an A4 assignment or lab report cover page. Nothing you type is saved or sent anywhere.", form: "Cover details", type: "Document Type", pdf: "Download PDF", print: "Print", req: "Required", fix: "Please fill in the required fields.", busy: "Preparing PDF…", preview: "Live preview" },
+  bn: { title: "কভার পেজ জেনারেটর", sub: "A4 অ্যাসাইনমেন্ট বা ল্যাব রিপোর্টের কভার পেজ তৈরি করুন। আপনার তথ্য কোথাও সংরক্ষণ বা পাঠানো হয় না।", form: "কভারের তথ্য", type: "ডকুমেন্টের ধরন", pdf: "PDF ডাউনলোড", print: "প্রিন্ট", req: "আবশ্যক", fix: "অনুগ্রহ করে আবশ্যক ঘরগুলো পূরণ করুন।", busy: "PDF তৈরি হচ্ছে…", preview: "লাইভ প্রিভিউ" },
+};
+
+const EMPTY: CoverData = { university: "Port City International University", docType: "Assignment", courseCode: "", courseTitle: "", number: "", submittedTo: "", department: "", studentName: "", studentId: "", program: "", batch: "", date: "" };
+
+export default function CoverGenerator() {
+  const { lang } = useLang();
+  const t = T[lang];
+  const [data, setData] = useState<CoverData>(EMPTY);
+  const [tried, setTried] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [scale, setScale] = useState(0.5);
+  const [mounted, setMounted] = useState(false);
+  const box = useRef<HTMLDivElement>(null);
+  const sheet = useRef<HTMLDivElement>(null);
+
+  // Scale the A4 preview to the available width.
+  useEffect(() => {
+    const el = box.current;
+    if (!el) return;
+    const ro = new ResizeObserver(([e]) => {
+      setScale(Math.min(1, e.contentRect.width / COVER_W));
+      setMounted(true);
+    });
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+
+  const missing = FIELDS.filter(([k]) => !data[k].trim()).map(([k]) => k);
+  const valid = () => {
+    setTried(true);
+    return missing.length === 0;
+  };
+
+  async function downloadPdf() {
+    if (!valid() || !sheet.current) return;
+    setBusy(true);
+    try {
+      await document.fonts.ready;
+      const [{ default: html2canvas }, { jsPDF }] = await Promise.all([import("html2canvas"), import("jspdf")]);
+      const canvas = await html2canvas(sheet.current, {
+        scale: 3,
+        width: COVER_W,
+        height: COVER_H,
+        backgroundColor: "#ffffff",
+        useCORS: true,
+        onclone: (doc) => {
+          const w = doc.getElementById("cover-scale");
+          if (w) w.style.transform = "none"; // capture at full A4 size
+        },
+      });
+      const pdf = new jsPDF({ unit: "mm", format: "a4", orientation: "portrait" });
+      pdf.addImage(canvas.toDataURL("image/jpeg", 0.95), "JPEG", 0, 0, 210, 297);
+      const name = `${data.docType}-${data.courseCode || "cover"}`.replace(/[^\w\-]+/g, "_");
+      pdf.save(`${name}.pdf`);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function print() {
+    if (!valid()) return;
+    await document.fonts.ready;
+    window.print();
+  }
+
+  const input = "w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm outline-none focus:border-brand-violet dark:border-white/10 dark:bg-white/5";
+
+  return (
+    <PageShell title={t.title} sub={t.sub}>
+      <style>{`
+        #print-root { display: none; }
+        @media print {
+          @page { size: A4; margin: 0; }
+          html, body { margin: 0 !important; padding: 0 !important; background: #fff !important; min-height: 0 !important; }
+          body > *:not(#print-root) { display: none !important; }
+          #print-root { display: block; width: 210mm; height: 296.9mm; overflow: hidden; }
+          #print-root * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+        }
+      `}</style>
+      {/* full-size copy that only shows when printing */}
+      {mounted && createPortal(<div id="print-root"><CoverPage data={data} /></div>, document.body)}
+      <div className="grid gap-6 lg:grid-cols-[minmax(0,380px)_minmax(0,1fr)]">
+        <Card icon={FileText} title={t.form}>
+          <form className="grid gap-3" onSubmit={(e) => { e.preventDefault(); downloadPdf(); }} noValidate>
+            <label className="grid gap-1 text-sm font-medium">
+              {t.type}
+              <select className={input} value={data.docType} onChange={(e) => setData({ ...data, docType: e.target.value })}>
+                {TYPES.map((x) => <option key={x}>{x}</option>)}
+              </select>
+            </label>
+            {FIELDS.map(([k, en, bn, max, type]) => {
+              const err = tried && missing.includes(k);
+              const label = k === "number" ? `${data.docType} No.` : lang === "bn" ? bn : en;
+              return (
+                <label key={k} className="grid gap-1 text-sm font-medium">
+                  <span>{label} <span className="text-red-500">*</span></span>
+                  <input
+                    className={`${input} ${err ? "border-red-400" : ""}`}
+                    type={type ?? "text"}
+                    value={data[k]}
+                    maxLength={max}
+                    required
+                    aria-invalid={err}
+                    placeholder={k === "batch" ? "CSE 36 B" : undefined}
+                    onChange={(e) => setData({ ...data, [k]: e.target.value })}
+                  />
+                  {err && <span className="text-xs text-red-500">{t.req}</span>}
+                </label>
+              );
+            })}
+            {tried && missing.length > 0 && <p className="text-sm text-red-500" role="alert">{t.fix}</p>}
+            <div className="mt-2 flex flex-wrap gap-3">
+              <button type="submit" className="btn-primary inline-flex items-center gap-2" disabled={busy}>
+                <Download size={16} /> {busy ? t.busy : t.pdf}
+              </button>
+              <button type="button" onClick={print} className="inline-flex items-center gap-2 rounded-xl border border-slate-200 px-4 py-2 font-semibold dark:border-white/10">
+                <Printer size={16} /> {t.print}
+              </button>
+            </div>
+          </form>
+        </Card>
+
+        <section aria-label={t.preview} className="min-w-0">
+          <div ref={box} className="w-full">
+            <div id="cover-print" className="mx-auto overflow-hidden rounded-md shadow-xl ring-1 ring-black/5" style={{ width: COVER_W * scale, height: COVER_H * scale }}>
+              <div id="cover-scale" style={{ width: COVER_W, height: COVER_H, transform: `scale(${scale})`, transformOrigin: "top left" }}>
+                <CoverPage ref={sheet} data={data} />
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+    </PageShell>
+  );
+}
