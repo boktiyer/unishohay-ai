@@ -37,7 +37,8 @@ function Batch({ value }: { value: string }) {
   if (!m) return <>{value}</>;
   const n = Number(m[2]);
   const sfx = n % 100 >= 11 && n % 100 <= 13 ? "th" : ["th", "st", "nd", "rd"][n % 10] ?? "th";
-  return <>{m[1]}{m[2]}<sup style={{ fontSize: "0.6em", verticalAlign: "super", lineHeight: 0 }}>{sfx}</sup>{m[4]}</>;
+  // positioned manually: html2canvas draws <sup>/vertical-align: super too high
+  return <>{m[1]}{m[2]}<span style={{ fontSize: "0.6em", position: "relative", top: "-0.6em", verticalAlign: "baseline" }}>{sfx}</span>{m[4]}</>;
 }
 
 const ddmmyyyy = (iso: string) => (/^\d{4}-\d{2}-\d{2}$/.test(iso) ? iso.split("-").reverse().join("-") : iso);
@@ -60,11 +61,46 @@ function Fit({ text, max, min, lines = 1, height, style }: { text: React.ReactNo
   return (
     <div
       ref={ref}
+      data-fit=""
       style={{ lineHeight: 1.2, maxHeight: `${h}px`, overflow: "hidden", display: "-webkit-box", WebkitBoxOrient: "vertical", WebkitLineClamp: lines, overflowWrap: "anywhere", ...style }}
     >
       {text}
     </div>
   );
+}
+
+/** Render the cover to a canvas at full A4 size (ignores any CSS scale on its wrapper). */
+export async function captureCover(el: HTMLElement, scale = 3): Promise<HTMLCanvasElement> {
+  await document.fonts.ready;
+  const { default: html2canvas } = await import("html2canvas");
+  // html2canvas finds the text baseline with a test <img> it adds to THIS document. Tailwind's
+  // preflight makes <img> display:block, which puts every line of text too low. Undo it while capturing.
+  const fix = document.createElement("style");
+  fix.textContent = "img:not([alt]) { display: inline !important; }";
+  document.head.appendChild(fix);
+  try {
+    return await html2canvas(el, {
+      scale,
+      width: COVER_W,
+      height: COVER_H,
+      backgroundColor: "#ffffff",
+      onclone: (doc, clone) => {
+        let p = clone.parentElement; // drop the preview's scale transform
+        while (p && p !== doc.body) {
+          p.style.transform = "none";
+          p = p.parentElement;
+        }
+        // text is already shrunk to fit: remove clipping so nothing is cut
+        clone.querySelectorAll<HTMLElement>("[data-fit]").forEach((f) => {
+          f.style.display = "block";
+          f.style.overflow = "visible";
+          f.style.maxHeight = "none";
+        });
+      },
+    });
+  } finally {
+    fix.remove();
+  }
 }
 
 const Dotted = ({ top, w = 420, diamond = false }: { top: number; w?: number; diamond?: boolean }) => (
@@ -115,6 +151,14 @@ function Decorations() {
       <path d={`M0 0H${COVER_W}V84Q397 292 0 84Z`} fill={GOLD} />
       <path d={`M0 0H${COVER_W}V74Q397 282 0 74Z`} fill={NAVY} />
       <path d={`M0 0H${COVER_W}V40Q397 220 0 40Z`} fill="#123494" />
+      {/* ribbon behind the document type (in this SVG so html2canvas draws it) */}
+      <g transform={`translate(${COVER_W / 2 - 210} 324)`}>
+        <path d="M0 18H70V58H0L18 38Z" fill={NAVY} />
+        <path d="M420 18H350V58H420L402 38Z" fill={NAVY} />
+        <path d="M50 58L70 64V58Z M370 58L350 64V58Z" fill="#081a4d" />
+        <rect x={44} y={6} width={332} height={52} fill={NAVY} />
+        <rect x={51} y={12} width={318} height={40} fill="#ffffff" stroke={GOLD} strokeWidth={3} />
+      </g>
       {/* bottom corners: navy triangles with gold outlines */}
       {[false, true].map((flip) => (
         <g key={String(flip)} transform={flip ? `translate(${COVER_W} 0) scale(-1 1)` : undefined}>
@@ -144,6 +188,7 @@ const CoverPage = forwardRef<HTMLDivElement, { data: CoverData }>(function Cover
   return (
     <div
       ref={ref}
+      data-cover=""
       className={sans.className}
       style={{ position: "relative", width: COVER_W, height: COVER_H, overflow: "hidden", background: "#ffffff", color: INK, fontFamily: `${sans.style.fontFamily}, var(--font-bangla), sans-serif` }}
     >
@@ -162,14 +207,6 @@ const CoverPage = forwardRef<HTMLDivElement, { data: CoverData }>(function Cover
         </div>
       </div>
 
-      {/* ribbon */}
-      <svg width={420} height={64} viewBox="0 0 420 64" style={{ position: "absolute", top: 324, left: COVER_W / 2 - 210 }} aria-hidden>
-        <path d="M0 18H70V58H0L18 38Z" fill={NAVY} />
-        <path d="M420 18H350V58H420L402 38Z" fill={NAVY} />
-        <path d="M50 58L70 64V58Z M370 58L350 64V58Z" fill="#081a4d" />
-        <rect x={44} y={6} width={332} height={52} fill={NAVY} />
-        <rect x={51} y={12} width={318} height={40} fill="#ffffff" stroke={GOLD} strokeWidth={3} />
-      </svg>
       <div style={{ position: "absolute", top: 338, left: COVER_W / 2 - 150, width: 300, height: 36, display: "flex", alignItems: "center", justifyContent: "center" }}>
         <Fit text={type} max={30} min={16} style={{ fontFamily: `${serif.style.fontFamily}, var(--font-bangla), serif`, fontWeight: 700, color: NAVY, letterSpacing: 1, textAlign: "center", width: "100%" }} />
       </div>

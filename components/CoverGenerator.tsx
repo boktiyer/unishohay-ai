@@ -3,7 +3,7 @@
 import { Download, FileText, Printer } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import CoverPage, { COVER_H, COVER_W, type CoverData } from "./CoverPage";
+import CoverPage, { captureCover, COVER_H, COVER_W, type CoverData } from "./CoverPage";
 import PageShell, { Card } from "./PageShell";
 import { useLang } from "./Providers";
 
@@ -65,19 +65,7 @@ export default function CoverGenerator() {
     if (!valid() || !sheet.current) return;
     setBusy(true);
     try {
-      await document.fonts.ready;
-      const [{ default: html2canvas }, { jsPDF }] = await Promise.all([import("html2canvas"), import("jspdf")]);
-      const canvas = await html2canvas(sheet.current, {
-        scale: 3,
-        width: COVER_W,
-        height: COVER_H,
-        backgroundColor: "#ffffff",
-        useCORS: true,
-        onclone: (doc) => {
-          const w = doc.getElementById("cover-scale");
-          if (w) w.style.transform = "none"; // capture at full A4 size
-        },
-      });
+      const [canvas, { jsPDF }] = await Promise.all([captureCover(sheet.current, 3), import("jspdf")]);
       const pdf = new jsPDF({ unit: "mm", format: "a4", orientation: "portrait" });
       pdf.addImage(canvas.toDataURL("image/jpeg", 0.95), "JPEG", 0, 0, 210, 297);
       const name = `${data.docType}-${data.courseCode || "cover"}`.replace(/[^\w\-]+/g, "_");
@@ -98,17 +86,18 @@ export default function CoverGenerator() {
   return (
     <PageShell title={t.title} sub={t.sub}>
       <style>{`
-        #print-root { display: none; }
+        /* kept rendered off-screen (not display:none) so its text can measure and shrink to fit */
+        #print-root { position: fixed; left: -10000px; top: 0; pointer-events: none; }
         @media print {
           @page { size: A4; margin: 0; }
           html, body { margin: 0 !important; padding: 0 !important; background: #fff !important; min-height: 0 !important; }
           body > *:not(#print-root) { display: none !important; }
-          #print-root { display: block; width: 210mm; height: 296.9mm; overflow: hidden; }
+          #print-root { position: static; display: block; width: 210mm; height: 296.9mm; overflow: hidden; }
           #print-root * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
         }
       `}</style>
       {/* full-size copy that only shows when printing */}
-      {mounted && createPortal(<div id="print-root"><CoverPage data={data} /></div>, document.body)}
+      {mounted && createPortal(<div id="print-root" aria-hidden><CoverPage data={data} /></div>, document.body)}
       <div className="grid gap-6 lg:grid-cols-[minmax(0,380px)_minmax(0,1fr)]">
         <Card icon={FileText} title={t.form}>
           <form className="grid gap-3" onSubmit={(e) => { e.preventDefault(); downloadPdf(); }} noValidate>
