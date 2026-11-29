@@ -1,10 +1,11 @@
 import raw from "@/data/admission-info.json";
-import type { Lang, Program, ProgramEligibility, ProgramFee } from "@/types";
+import type { Lang, MasterProgram, Program, ProgramEligibility, ProgramFee } from "@/types";
 
 export const admission = raw;
 export const programs: Program[] = raw.departments.programs;
 export const fees = raw.tuition_fees.by_program as Record<string, ProgramFee>;
 export const eligibility = raw.eligibility.by_program as Record<string, ProgramEligibility>;
+export const masters = raw.masters_programs_and_fees.programs as unknown as MasterProgram[];
 export const links = raw.useful_links;
 export const contact = raw.contact;
 export const VERIFIED = raw.university.last_verified; // all sections share the same verification date
@@ -350,7 +351,7 @@ export function checkEligibility(programId: string, ssc: number, hsc: number, bg
       ? raw.admission_procedure.direct_admission.min_combined_gpa_llb
       : raw.admission_procedure.direct_admission.min_combined_gpa;
 
-  if (!rule || rule.min_ssc_gpa == null || rule.min_hsc_gpa == null) {
+  if (!rule || rule.min_ssc_gpa == null || rule.min_hsc_gpa == null || rule.confidence === "medium") {
     return { status: "unknown", needsScienceConfirm: false, combined, directAdmission: false, directThreshold };
   }
   const meets = ssc >= rule.min_ssc_gpa && hsc >= rule.min_hsc_gpa;
@@ -378,7 +379,14 @@ export interface ComparableProgram {
   note?: string;
 }
 
-const mf = raw.masters_programs_and_fees;
+const masterRows = (p: MasterProgram) =>
+  p.credits_and_fees_by_background
+    ? p.credits_and_fees_by_background.map((b) => ({ bg: b.background, credits: b.fresh.credits, total: b.fresh.total_fee_bdt }))
+    : p.options_by_background
+      ? p.options_by_background.map((b) => ({ bg: b.background, credits: b.total_credits, total: b.total_fee_bdt }))
+      : p.credits != null && p.total_fee_bdt != null
+        ? [{ bg: "", credits: p.credits, total: p.total_fee_bdt }]
+        : []; // fee not published
 
 export const comparablePrograms: ComparableProgram[] = [
   ...programs.map((p) => {
@@ -392,27 +400,21 @@ export const comparablePrograms: ComparableProgram[] = [
       perCredit: f.tuition_per_credit,
       total: f.total_fee_hsc,
       totalDiploma: f.total_fee_diploma,
-      minGpa: e.min_ssc_gpa == null ? null : `${e.min_ssc_gpa.toFixed(2)} / ${(e.min_hsc_gpa ?? 0).toFixed(2)}`,
-      note: "credits_conflict_note" in f ? (f as { credits_conflict_note?: string }).credits_conflict_note : undefined,
+      minGpa: e.min_ssc_gpa == null || e.confidence === "medium" ? null : `${e.min_ssc_gpa.toFixed(2)} / ${(e.min_hsc_gpa ?? 0).toFixed(2)}`,
+      note: f.credits_conflict_note ?? e.note,
     };
   }),
-  ...mf.programs.flatMap((p, i) => {
-    const rows =
-      "fresh_graduates_by_background" in p && p.fresh_graduates_by_background
-        ? p.fresh_graduates_by_background.map((b) => ({ bg: b.background, credits: b.credits, total: b.total_fee }))
-        : "by_background" in p && p.by_background
-          ? p.by_background.map((b) => ({ bg: b.background, credits: b.credits, total: b.total_fee }))
-          : [{ bg: "", credits: (p as { credits: number }).credits, total: (p as { total_fee: number }).total_fee }];
-    return rows.map((r, j) => ({
-      id: `m${i}-${j}`,
+  ...masters.flatMap((p) =>
+    masterRows(p).map((r, j) => ({
+      id: `${p.id}-${j}`,
       level: "master" as const,
       name: { en: r.bg ? `${p.name} (${r.bg})` : p.name, bn: r.bg ? `${p.name} (${r.bg})` : p.name },
       credits: r.credits,
-      perCredit: p.tuition_per_credit,
+      perCredit: p.tuition_per_credit_bdt ?? 0,
       total: r.total,
       totalDiploma: null,
       minGpa: null,
-      note: "job_experience_note" in p ? (p as { job_experience_note?: string }).job_experience_note : undefined,
-    }));
-  }),
+      note: p.credits_and_fees_by_background ? raw.masters_programs_and_fees.fee_note : undefined,
+    }))
+  ),
 ];

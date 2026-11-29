@@ -42,7 +42,7 @@ export default function Countdown() {
           <div className="flex items-center gap-3">
             <div className="flex gap-1.5" aria-live="polite">
               {(left == null ? [["–", t("cd_days")], ["–", t("cd_hours")], ["–", t("cd_mins")]] : parts).map(([v, label]) => (
-                <span key={String(label)} className="rounded-lg bg-white/15 px-2 py-0.5 tabular-nums">
+                <span key={String(label)} className={`rounded-lg bg-white/15 px-2 py-0.5 tabular-nums ${left == null ? "animate-pulse" : ""}`}>
                   <b>{typeof v === "number" ? toLangDigits(String(v).padStart(2, "0"), lang) : v}</b> {label}
                 </span>
               ))}

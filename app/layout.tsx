@@ -13,7 +13,12 @@ const bangla = Hind_Siliguri({
 });
 
 export const metadata: Metadata = {
-  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || "https://unishohay-ai.vercel.app"),
+  // Never fall back to localhost in og:image URLs.
+  metadataBase: new URL(
+    process.env.NEXT_PUBLIC_SITE_URL ||
+      (process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : "https://unishohay-ai.vercel.app")
+  ),
+  openGraph: { siteName: "UnishohayAI", type: "website", images: ["/opengraph-image"] },
   title: { default: "UnishohayAI - PCIU Admission Assistant", template: "%s | UnishohayAI" },
   description:
     "AI-powered bilingual (Bangla & English) admission assistant for Port City International University, Chattogram. Ask about departments, fees, eligibility and the admission process.",

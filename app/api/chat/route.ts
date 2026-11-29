@@ -1,6 +1,6 @@
 import { ThinkingLevel } from "@google/genai";
-import { detectLang, retrieveContext } from "@/lib/admission-data";
-import { fallbackAnswer } from "@/lib/fallback";
+import { detectLang } from "@/lib/admission-data";
+import { planAnswer } from "@/lib/answer";
 import { detectSmallTalk, smallTalkReply } from "@/lib/small-talk";
 import { buildSystemInstruction, getGemini, MODELS } from "@/lib/gemini";
 import type { Lang } from "@/types";
@@ -58,16 +58,26 @@ export async function POST(req: Request) {
     });
   }
 
-  const ai = getGemini();
-  if (!ai) return fail("key", lang, 500);
-
+  // All facts are looked up in code. Fixed replies (not published / ask background) skip Gemini.
   const previousUser = messages.slice(0, -1).filter((m) => m.role === "user").slice(-3).map((m) => m.content);
-  const retrieval = retrieveContext(last.content, previousUser);
+  const plan = planAnswer(last.content, previousUser, lang);
+  const planHeaders = (extra: Record<string, string> = {}) => ({
+    "Content-Type": "text/plain; charset=utf-8",
+    "Cache-Control": "no-cache",
+    "X-Sourced": plan.sourced ? "1" : "0",
+    "X-Confirm": plan.confirm ? "1" : "0",
+    "X-Sources": plan.sourced ? plan.topics.slice(0, 3).join(",") : "contact",
+    ...extra,
+  });
+  if (plan.mode === "fixed") return new Response(plan.text, { headers: planHeaders({ "X-Mode": "fixed" }) });
+
+  const ai = getGemini();
+  if (!ai) return new Response(plan.text, { headers: planHeaders({ "X-Fallback": "1", "X-Mode": "draft" }) });
 
   const contents = messages.map((m) => ({ role: m.role === "assistant" ? "model" : "user", parts: [{ text: m.content }] }));
   const baseConfig = {
-    systemInstruction: buildSystemInstruction(retrieval.context, lang, retrieval.confirm),
-    temperature: 0.2,
+    systemInstruction: buildSystemInstruction(plan.text, lang),
+    temperature: 0.1,
     maxOutputTokens: 2500,
   };
   // Low thinking = much faster first token (MINIMAL is rejected by gemini-3.8-flash). Dropped automatically if a model rejects it.
@@ -122,18 +132,8 @@ export async function POST(req: Request) {
   }
   if (!stream) {
     if (lastStatus === 401 || lastStatus === 403) return fail("generic", lang, 502);
-    // Gemini busy / out of quota / too slow: answer directly from the official dataset.
-    const fb = fallbackAnswer(last.content, previousUser, lang);
-    return new Response(fb.text, {
-      headers: {
-        "Content-Type": "text/plain; charset=utf-8",
-        "Cache-Control": "no-cache",
-        "X-Sourced": fb.sourced ? "1" : "0",
-        "X-Confirm": fb.confirm ? "1" : "0",
-        "X-Fallback": "1",
-        "X-Sources": fb.sourced ? fb.topics.slice(0, 3).join(",") : "contact",
-      },
-    });
+    // Gemini busy / out of quota / too slow: send the dataset draft as is.
+    return new Response(plan.text, { headers: planHeaders({ "X-Fallback": "1", "X-Mode": "draft" }) });
   }
 
   const encoder = new TextEncoder();
@@ -157,9 +157,10 @@ export async function POST(req: Request) {
     headers: {
       "Content-Type": "text/plain; charset=utf-8",
       "Cache-Control": "no-cache, no-transform",
-      "X-Sourced": retrieval.sourced ? "1" : "0",
-      "X-Confirm": retrieval.confirm ? "1" : "0",
-      "X-Sources": retrieval.sourced ? retrieval.topics.slice(0, 3).join(",") : "",
+      "X-Mode": "rewrite",
+      "X-Sourced": plan.sourced ? "1" : "0",
+      "X-Confirm": plan.confirm ? "1" : "0",
+      "X-Sources": plan.topics.slice(0, 3).join(","),
     },
   });
 }

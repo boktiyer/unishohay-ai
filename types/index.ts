@@ -37,6 +37,9 @@ export interface ProgramFee {
   tuition_per_credit: number;
   total_fee_hsc: number;
   total_fee_diploma: number | null;
+  credits_program_page?: number;
+  credits_conflict_note?: string;
+  diploma_note?: string;
 }
 
 export interface ProgramEligibility {
@@ -45,4 +48,30 @@ export interface ProgramEligibility {
   published_text: string | null;
   category?: string | null;
   note?: string;
+  background?: string;
+  background_conflict?: string;
+  confidence?: string;
+  direct_admission_note?: string;
+}
+
+type MasterFeeRow = { credits: number; total_fee_bdt: number; source: string };
+/** One master's program entry from masters_programs_and_fees.programs (shape varies per program). */
+export interface MasterProgram {
+  id: string;
+  name: string;
+  fee_status?: string;
+  note?: string;
+  credits?: number;
+  tuition_per_credit_bdt?: number;
+  total_fee_bdt?: number;
+  eligibility?: string[];
+  eligibility_conflict?: { admission_requirement_page: string; your_knowledge_base_file_2: string; action: string };
+  majors?: string[];
+  job_experience_rule?: string;
+  credits_and_fees_by_background?: {
+    background: string;
+    fresh: MasterFeeRow;
+    with_experience: Record<"2_years" | "3_years" | "4_years", MasterFeeRow | null>;
+  }[];
+  options_by_background?: { background: string; prerequisite: number; total_credits: number; total_fee_bdt: number; tracks: Record<string, Record<string, number>> }[];
 }

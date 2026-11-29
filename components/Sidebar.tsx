@@ -87,6 +87,7 @@ export default function Sidebar({ conversations, activeId, open, onClose, onSele
             </div>
           ))}
         </div>
+        <p className="mt-auto border-t border-slate-200/70 px-2 pt-3 text-center text-xs text-slate-400 dark:border-white/5">© {new Date().getFullYear()} {t("credit")}</p>
       </aside>
     </>
   );

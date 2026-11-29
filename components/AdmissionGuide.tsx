@@ -4,7 +4,7 @@ import {
   BookOpenCheck, Building2, CalendarDays, CircleAlert, ClipboardList, CreditCard, ExternalLink, FileText,
   GraduationCap, HeartPulse, ListOrdered, Network, NotebookPen, Phone, Scale, UserRound, Wallet,
 } from "lucide-react";
-import { admission as A, bdt, contact, eligibility, fees, formatDate, links, programName, programs, toLangDigits, VERIFIED } from "@/lib/admission-data";
+import { admission as A, bdt, contact, eligibility, fees, formatDate, links, masters, programName, programs, toLangDigits, VERIFIED } from "@/lib/admission-data";
 import PageShell, { Card, NotAvailable } from "./PageShell";
 import { useLang } from "./Providers";
 
@@ -71,7 +71,7 @@ export default function AdmissionGuide() {
     [t("d_result"), dt.bachelors.result_publication],
     [t("d_admission"), dt.bachelors.admission_period],
     [t("d_class"), dt.intake],
-    [t("d_orientation"), dt.bachelors.orientation ?? t("na")],
+    [t("d_orientation"), dt.bachelors.orientation ?? t("declared_soon")],
   ];
 
   return (
@@ -125,9 +125,12 @@ export default function AdmissionGuide() {
             head={[t("program"), t("min_gpa"), t("published")]}
             rows={programs.map((p) => {
               const e = eligibility[p.id];
-              return [programName(p, lang), e.min_ssc_gpa == null ? t("na") : `${gpa(e.min_ssc_gpa)} / ${gpa(e.min_hsc_gpa)}`, e.published_text ?? e.note ?? t("na")];
+              const min = e.confidence === "medium" ? <span className="font-semibold text-amber-700 dark:text-amber-300">{t("confirm_office")}</span> : e.min_ssc_gpa == null ? t("na") : `${gpa(e.min_ssc_gpa)} / ${gpa(e.min_hsc_gpa)}`;
+              const extra = [e.confidence === "medium" ? e.note : null, e.direct_admission_note].filter(Boolean) as string[];
+              return [programName(p, lang), min, <>{e.published_text ?? e.note ?? t("na")}{extra.map((x) => <span key={x} className="mt-1 block text-xs text-amber-700 dark:text-amber-300">⚠ {x}</span>)}</>];
             })}
           />
+          <p className="mt-3 text-sm"><b>{t("direct")}:</b> {t("direct_rule")}</p>
           <dl className="mt-5 grid gap-4 text-sm md:grid-cols-2">
             <div><dt className="font-semibold">{t("o_a_level")}</dt><dd className="text-slate-500 dark:text-slate-400">{A.eligibility.o_a_level}</dd></div>
             <div><dt className="font-semibold">{t("direct")}</dt><dd className="text-slate-500 dark:text-slate-400">{ax.written_test_exemption}</dd></div>
@@ -158,14 +161,15 @@ export default function AdmissionGuide() {
           <Table
             min="min-w-[560px]"
             head={[t("program"), t("bg"), t("credits"), t("per_credit"), t("total")]}
-            rows={mf.programs.flatMap((p) => {
-              const list = "fresh_graduates_by_background" in p ? p.fresh_graduates_by_background : "by_background" in p ? p.by_background : null;
-              if (list) return list.map((b) => [p.name, b.background, d(b.credits), money(p.tuition_per_credit), <b key="t">{money(b.total_fee)}</b>]);
-              const q = p as { credits: number; total_fee: number };
-              return [[p.name, "—", d(q.credits), money(p.tuition_per_credit), <b key="t">{money(q.total_fee)}</b>]];
+            rows={masters.flatMap((p) => {
+              const pc = money(p.tuition_per_credit_bdt);
+              if (p.credits_and_fees_by_background) return p.credits_and_fees_by_background.map((b) => [p.name, b.background, d(b.fresh.credits), pc, <b key="t">{money(b.fresh.total_fee_bdt)}</b>]);
+              if (p.options_by_background) return p.options_by_background.map((b) => [p.name, b.background, d(b.total_credits), pc, <b key="t">{money(b.total_fee_bdt)}</b>]);
+              if (p.credits == null) return [];
+              return [[p.name, "—", d(p.credits), pc, <b key="t">{money(p.total_fee_bdt)}</b>]];
             })}
           />
-          <p className="mt-2 text-xs text-slate-500 dark:text-slate-400">{t("job_note")} {t("fee_not_pub")}: {mf.fee_not_published.join(", ")}.</p>
+          <p className="mt-2 text-xs text-slate-500 dark:text-slate-400">{t("job_note")} {mf.fee_note} {t("fee_not_pub")}: {mf.fee_not_published.join(", ")}.</p>
 
           <H3>{t("masters_elig")}</H3>
           <Bullets items={ax.masters_minimum_qualifications.general} />
@@ -231,7 +235,7 @@ export default function AdmissionGuide() {
             {pay.payment_channels.banks.map((b) => (
               <div key={b.bank}><dt className="font-semibold">{b.bank}</dt><dd className="text-slate-500 dark:text-slate-400">A/C {b.account_no}, {b.branch}</dd></div>
             ))}
-            <div><dt className="font-semibold">bKash</dt><dd className="text-slate-500 dark:text-slate-400">{pay.payment_channels.bkash.how}</dd></div>
+            <div><dt className="font-semibold">bKash</dt><dd className="text-slate-500 dark:text-slate-400">{t("merchant")}: <b className="text-slate-700 dark:text-slate-200">{pay.payment_channels.bkash.merchant_number}</b>. {pay.payment_channels.bkash.how}</dd></div>
             <div><dt className="font-semibold">Rocket</dt><dd className="text-slate-500 dark:text-slate-400">{pay.payment_channels.rocket.how}</dd></div>
           </dl>
           <p className="mt-3 rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-800 dark:border-amber-500/20 dark:bg-amber-500/10 dark:text-amber-200">
@@ -243,7 +247,7 @@ export default function AdmissionGuide() {
           <ul className="grid gap-2 text-sm">
             {pay.payment_query_contacts.map((c) => (
               <li key={c.phone} className="flex justify-between gap-3 rounded-xl border border-slate-200 px-3 py-2 dark:border-white/10">
-                <span>{c.name}{"for" in c && c.for ? <span className="block text-xs text-slate-400">{c.for}</span> : null}</span>
+                <span className="flex flex-col"><span className="font-medium">{c.name}</span>{"for" in c && c.for ? <span className="text-xs text-slate-400">{c.for}</span> : null}</span>
                 <a href={`tel:${c.phone}`} className="font-semibold text-brand dark:text-brand-violet">{c.phone}</a>
               </li>
             ))}

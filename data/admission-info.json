@@ -48,7 +48,20 @@
           "বিবিএ",
           "বিজনেস",
           "ব্যবসায়"
-        ]
+        ],
+        "patch_id": "bba",
+        "short": "BBA",
+        "department": "Department of Business Administration",
+        "faculty": "Faculty of Business Studies",
+        "written_test_group": "BBA",
+        "term_system": "trimester",
+        "majors": [
+          "Accounting",
+          "HRM",
+          "Finance",
+          "Marketing"
+        ],
+        "started": "2013-05-17"
       },
       {
         "id": "llb",
@@ -62,6 +75,16 @@
           "আইন",
           "এলএলবি",
           "এল এল বি"
+        ],
+        "patch_id": "llb",
+        "short": "LL.B.",
+        "department": "Department of Law",
+        "faculty": "Faculty of Humanities, Social Sciences & Law",
+        "written_test_group": "Arts, Law and Social Science",
+        "term_system": "trimester",
+        "notes": [
+          "Programme aims to meet Council of Legal Education requirements for entry to the Bangladesh legal profession.",
+          "Department has Moot Court Society, Debate Society, Trial Advocacy Center, Judicial Services Preparation Center."
         ]
       },
       {
@@ -74,7 +97,13 @@
           "english",
           "ইংরেজি",
           "ইংলিশ"
-        ]
+        ],
+        "patch_id": "ba_english",
+        "short": "B.A. English",
+        "department": "Department of English",
+        "faculty": "Faculty of Humanities, Social Sciences & Law",
+        "written_test_group": "B.A. in English (English 70 + Aptitude 30, no SSC/HSC marks)",
+        "term_system": "trimester"
       },
       {
         "id": "journalism",
@@ -89,6 +118,15 @@
           "সাংবাদিকতা",
           "জার্নালিজম",
           "মিডিয়া"
+        ],
+        "patch_id": "bss_journalism",
+        "short": "B.S.S. Journalism",
+        "department": "Department of Journalism and Media Studies",
+        "faculty": "Faculty of Humanities, Social Sciences & Law",
+        "written_test_group": "Arts, Law and Social Science",
+        "term_system": "trimester",
+        "notes": [
+          "Department started in 2013; field work and media visits each trimester; broadcast studio."
         ]
       },
       {
@@ -104,7 +142,14 @@
           "কম্পিউটার",
           "সিএসই",
           "সফটওয়্যার"
-        ]
+        ],
+        "patch_id": "cse",
+        "short": "CSE",
+        "department": "Department of Computer Science and Engineering",
+        "faculty": "Faculty of Science and Engineering",
+        "written_test_group": "Engineering and Science",
+        "term_system": "trimester",
+        "accreditation": "Evaluated by BAETE on 3-5 December 2023 (result not published in the data)."
       },
       {
         "id": "civil",
@@ -114,7 +159,13 @@
         "keywords": [
           "civil",
           "সিভিল"
-        ]
+        ],
+        "patch_id": "civil",
+        "short": "Civil",
+        "department": "Department of Civil Engineering",
+        "faculty": "Faculty of Science and Engineering",
+        "written_test_group": "Engineering and Science",
+        "term_system": "trimester"
       },
       {
         "id": "eee",
@@ -128,7 +179,13 @@
           "ইইই",
           "ইলেকট্রিক্যাল",
           "ইলেকট্রনিক"
-        ]
+        ],
+        "patch_id": "eee",
+        "short": "EEE",
+        "department": "Department of Electrical and Electronic Engineering",
+        "faculty": "Faculty of Science and Engineering",
+        "written_test_group": "Engineering and Science",
+        "term_system": "trimester"
       },
       {
         "id": "textile",
@@ -139,7 +196,13 @@
           "textile",
           "টেক্সটাইল",
           "বস্ত্র"
-        ]
+        ],
+        "patch_id": "textile",
+        "short": "Textile",
+        "department": "Department of Textile Engineering",
+        "faculty": "Faculty of Science and Engineering",
+        "written_test_group": "Engineering and Science",
+        "term_system": "trimester"
       },
       {
         "id": "fashion",
@@ -151,7 +214,23 @@
           "design",
           "ফ্যাশন",
           "ডিজাইন"
-        ]
+        ],
+        "patch_id": "fashion",
+        "short": "Fashion Design",
+        "department": "Department of Fashion Design and Technology",
+        "faculty": "Faculty of Science and Engineering",
+        "written_test_group": null,
+        "term_system": "trimester",
+        "written_test_group_note": "The official Admission Test page does not say which marks distribution applies to Fashion Design.",
+        "started": "2014-05-02",
+        "labs": [
+          "Illustration Lab",
+          "Pattern Lab",
+          "Sewing Lab",
+          "CAD-CAM Lab",
+          "Fashion Photography Lab"
+        ],
+        "approx_students": "about 250 (program page, date not stated)"
       }
     ],
     "masters_programs": [
@@ -179,56 +258,70 @@
         "category": "arts_law_social_science_business",
         "min_ssc_gpa": 2.5,
         "min_hsc_gpa": 2.5,
-        "published_text": "Minimum GPA 2.50 in both S.S.C and H.S.C or equivalent"
+        "published_text": "Minimum GPA 2.50 in both S.S.C and H.S.C or equivalent",
+        "background": "any group (Arts/Law/Social Science/Business category per Admission Requirement page)",
+        "background_conflict": "BBA program page says 'science background', which is likely a copy-paste template error (same text is on LL.B. and others). Use the Admission Requirement page and ask the student to confirm."
       },
       "llb": {
         "category": "arts_law_social_science_business",
         "min_ssc_gpa": 2.5,
         "min_hsc_gpa": 2.5,
-        "published_text": "Minimum GPA 2.50 in both S.S.C and H.S.C or equivalent"
+        "published_text": "Minimum GPA 2.50 in both S.S.C and H.S.C or equivalent",
+        "background": "any group",
+        "background_conflict": "LL.B. program page also says 'science background' (template error). Use the Admission Requirement page.",
+        "direct_admission_min_combined_gpa": 8,
+        "direct_admission_note": "LL.B. direct admission needs combined SSC + HSC GPA 8.00 or above; below 8.00 the written admission test is required."
       },
       "english": {
         "category": "arts_law_social_science_business",
         "min_ssc_gpa": 2.5,
         "min_hsc_gpa": 2.5,
-        "published_text": "Minimum GPA 2.50 in both S.S.C and H.S.C or equivalent"
+        "published_text": "Minimum GPA 2.50 in both S.S.C and H.S.C or equivalent",
+        "background": "any group"
       },
       "journalism": {
         "category": "arts_law_social_science_business",
         "min_ssc_gpa": 2.5,
         "min_hsc_gpa": 2.5,
-        "published_text": "Minimum GPA 2.50 in both S.S.C and H.S.C or equivalent"
+        "published_text": "Minimum GPA 2.50 in both S.S.C and H.S.C or equivalent",
+        "background": "any group"
       },
       "cse": {
         "category": "science_and_engineering",
         "min_ssc_gpa": 2.5,
         "min_hsc_gpa": 2.5,
-        "published_text": "Minimum GPA 2.50 in both S.S.C and H.S.C with science background or equivalent"
+        "published_text": "Minimum GPA 2.50 in both S.S.C and H.S.C with science background or equivalent",
+        "background": "science"
       },
       "civil": {
         "category": "science_and_engineering",
         "min_ssc_gpa": 2.5,
         "min_hsc_gpa": 2.5,
-        "published_text": "Minimum GPA 2.50 in both S.S.C and H.S.C with science background or equivalent"
+        "published_text": "Minimum GPA 2.50 in both S.S.C and H.S.C with science background or equivalent",
+        "background": "science"
       },
       "eee": {
         "category": "science_and_engineering",
         "min_ssc_gpa": 2.5,
         "min_hsc_gpa": 2.5,
-        "published_text": "Minimum GPA 2.50 in both S.S.C and H.S.C with science background or equivalent"
+        "published_text": "Minimum GPA 2.50 in both S.S.C and H.S.C with science background or equivalent",
+        "background": "science"
       },
       "textile": {
         "category": "science_and_engineering",
         "min_ssc_gpa": 2.5,
         "min_hsc_gpa": 2.5,
-        "published_text": "Minimum GPA 2.50 in both S.S.C and H.S.C with science background or equivalent"
+        "published_text": "Minimum GPA 2.50 in both S.S.C and H.S.C with science background or equivalent",
+        "background": "science"
       },
       "fashion": {
         "category": null,
-        "min_ssc_gpa": null,
-        "min_hsc_gpa": null,
-        "published_text": null,
-        "note": "Fashion Design & Technology is not named on the official Admission Requirement page, so its minimum GPA and background are not available. Say this information is not available and refer the student to the Admission Office."
+        "min_ssc_gpa": 2.5,
+        "min_hsc_gpa": 2.5,
+        "published_text": "Program page: Minimum GPA 2.50 in both S.S.C and H.S.C with science background (not listed on the Admission Requirement page)",
+        "note": "The Admission Requirement page does not list Fashion Design by name. The program page says GPA 2.50 in both with science background, but the same template text also appears on BBA and LL.B. pages. The department sits in the Faculty of Science and Engineering. Tell the student to confirm with the Admission Office.",
+        "background": "science (per program page)",
+        "confidence": "medium"
       }
     },
     "o_a_level": "Minimum 5 subjects in O-Level and 2 subjects in A-Level, with minimum grade B in 4 subjects and C in 3 subjects (from the science group for science and engineering programs).",
@@ -242,7 +335,7 @@
       "program_specific": {
         "MBA / M.A. in English (Prel. & Final) / M.S.S. in Broadcast & Print Journalism (Prel. & Final) / M.S.S. in Economics (Prel. & Final)": "Graduates (B.A./B.Sc./B.Com./B.S.S. or equivalent) or Master's degree from any discipline",
         "LL.M. (Final)": "4-year Bachelor of Laws from any recognized university",
-        "LL.M. (Preliminary & Final)": "3-year Bachelor of Laws from any recognized university",
+        "LL.M. (Preliminary & Final)": "3-year Bachelor of Laws from any recognized university (Admission Requirement page). The Admission FAQ says a 3-year Bachelor's degree and a 2-year Bachelor of Laws. Confirm with the Admission Office.",
         "M.A. in English (Final)": "B.A. (Hons.) in English or 4-year Bachelor's degree in English from any recognized university",
         "M.S.S. in Economics (Final)": "4-year Bachelor's degree in Economics from any recognized university",
         "M.S.S. in Broadcast & Print Journalism (Final)": "4-year Bachelor's degree in Journalism from any recognized university",
@@ -266,55 +359,67 @@
         "tuition_per_credit": 2300,
         "total_fee_hsc": 317000,
         "total_fee_diploma": null,
-        "credits_conflict_note": "Fee page says 130 credits; the Dean office page says 127. Confirm with the Admission Office."
+        "credits_conflict_note": "Fee page says 130 credits; BBA program page says 127 credits (35 core + 6 major courses + project/internship/research/thesis). Fee math uses 130.",
+        "admission_fee": 18000,
+        "credits_program_page": 127
       },
       "llb": {
         "total_credits": 133,
         "tuition_per_credit": 2600,
         "total_fee_hsc": 363800,
-        "total_fee_diploma": null
+        "total_fee_diploma": null,
+        "admission_fee": 18000
       },
       "english": {
         "total_credits": 132,
         "tuition_per_credit": 1900,
         "total_fee_hsc": 268800,
-        "total_fee_diploma": null
+        "total_fee_diploma": null,
+        "admission_fee": 18000
       },
       "journalism": {
         "total_credits": 136,
         "tuition_per_credit": 1300,
         "total_fee_hsc": 194800,
-        "total_fee_diploma": null
+        "total_fee_diploma": null,
+        "admission_fee": 18000
       },
       "cse": {
         "total_credits": 156,
         "tuition_per_credit": 2300,
         "total_fee_hsc": 376800,
-        "total_fee_diploma": 342300
+        "total_fee_diploma": 342300,
+        "admission_fee": 18000
       },
       "civil": {
         "total_credits": 159,
         "tuition_per_credit": 2100,
         "total_fee_hsc": 351900,
-        "total_fee_diploma": 321975
+        "total_fee_diploma": 321975,
+        "admission_fee": 18000,
+        "diploma_note": "Official diploma total is 3,21,975. (321975-18000)/2100 = 144.75, not a whole number of credits. Quote the official figure as printed and do not derive diploma credits."
       },
       "eee": {
         "total_credits": 157,
         "tuition_per_credit": 2200,
         "total_fee_hsc": 363400,
-        "total_fee_diploma": 330400
+        "total_fee_diploma": 330400,
+        "admission_fee": 18000
       },
       "textile": {
         "total_credits": 159,
         "tuition_per_credit": 2100,
         "total_fee_hsc": 351900,
-        "total_fee_diploma": 320400
+        "total_fee_diploma": 320400,
+        "admission_fee": 18000,
+        "source_typo_note": "Official page prints the HSC total as 'Tk.3,51,900.00.00'. Store the number as 351900."
       },
       "fashion": {
         "total_credits": 145,
         "tuition_per_credit": 1800,
         "total_fee_hsc": 279000,
-        "total_fee_diploma": null
+        "total_fee_diploma": null,
+        "admission_fee": 18000
       }
     },
     "masters": [
@@ -537,7 +642,8 @@
     "masters": {
       "direct_admission_last_date": "2026-12-09",
       "orientation": null
-    }
+    },
+    "orientation_status": "Will be declared soon (date not yet published)"
   },
   "scholarships": {
     "source_url": "https://portcity.edu.bd/HomePage/SubPageDetailsPara/37/Page/admission-scolarship-and-financial-assistance",
@@ -572,12 +678,12 @@
         "bn": "এসএসসি ও এইচএসসি মার্কশিট ও সার্টিফিকেটের সত্যায়িত ফটোকপি এবং এনআইডি / জন্ম সনদ / পাসপোর্টসহ ফর্ম জমা দিন।"
       },
       {
-        "en": "Combined SSC + HSC GPA 7.00 or above (all bachelor's programs): direct admission without the written test, but the viva voce and the English Placement Test are still required. Last date: 9 December 2026.",
-        "bn": "এসএসসি + এইচএসসি মিলিয়ে জিপিএ ৭.০০ বা তার বেশি (সব ব্যাচেলর প্রোগ্রাম): লিখিত পরীক্ষা ছাড়াই সরাসরি ভর্তি, তবে ভাইভা ও ইংরেজি প্লেসমেন্ট টেস্ট দিতে হবে। শেষ তারিখ: ৯ ডিসেম্বর ২০২৬।"
+        "en": "Combined SSC + HSC GPA 7.00 or above (8.00 or above for LL.B.): direct admission without the written test, but the viva voce and the English Placement Test are still required. Last date: 9 December 2026.",
+        "bn": "এসএসসি + এইচএসসি মিলিয়ে জিপিএ ৭.০০ বা তার বেশি (এলএল.বি-তে ৮.০০ বা তার বেশি): লিখিত পরীক্ষা ছাড়াই সরাসরি ভর্তি, তবে ভাইভা ও ইংরেজি প্লেসমেন্ট টেস্ট দিতে হবে। শেষ তারিখ: ৯ ডিসেম্বর ২০২৬।"
       },
       {
-        "en": "Combined GPA below 7.00: apply for the written test by 10 December 2026. Written test: 12 December 2026, 12:30-1:30 pm. Result: 13 December 2026, 12:00 pm.",
-        "bn": "মিলিত জিপিএ ৭.০০-এর কম হলে: ১০ ডিসেম্বর ২০২৬-এর মধ্যে লিখিত পরীক্ষার জন্য আবেদন করুন। লিখিত পরীক্ষা: ১২ ডিসেম্বর ২০২৬, দুপুর ১২:৩০-১:৩০। ফলাফল: ১৩ ডিসেম্বর ২০২৬, দুপুর ১২:০০।"
+        "en": "Combined GPA below 7.00 (below 8.00 for LL.B.): apply for the written test by 10 December 2026. Written test plus viva voce: 12 December 2026, 12:30-1:30 pm. Result: 13 December 2026, 12:00 pm.",
+        "bn": "মিলিত জিপিএ ৭.০০-এর কম হলে (এলএল.বি-তে ৮.০০-এর কম): ১০ ডিসেম্বর ২০২৬-এর মধ্যে লিখিত পরীক্ষার জন্য আবেদন করুন। লিখিত পরীক্ষা ও ভাইভা: ১২ ডিসেম্বর ২০২৬, দুপুর ১২:৩০-১:৩০। ফলাফল: ১৩ ডিসেম্বর ২০২৬, দুপুর ১২:০০।"
       },
       {
         "en": "Admission and course registration: 13-15 December 2026. Show original certificates, give 4 passport-size and 3 stamp-size photos, and pay the non-refundable BDT 18,000 admission fee.",
@@ -590,8 +696,8 @@
     ],
     "direct_admission": {
       "min_combined_gpa": 7,
-      "min_combined_gpa_llb": 7,
-      "note": "Written test is exempted, but the viva voce and the English Placement Test are still required. Verified on the official Direct Admission page (2026-11-25): one 7.00 threshold for all bachelor's programs, no separate LL.B. figure."
+      "min_combined_gpa_llb": 8,
+      "note": "Written test is exempted, but the viva voce and the English Placement Test are still required. Combined SSC + HSC GPA 7.00 or above for all bachelor's programs except LL.B., which needs 8.00. An LL.B. applicant below 8.00 (for example 7.00) must take the written admission test."
     },
     "written_test_rule": "Applicants who meet the minimum requirement but have a combined GPA below 7.00 must take the written test and the viva voce.",
     "scholarship_test_rule": "For bachelor's students, the first-trimester scholarship is based on admission test performance.",
@@ -807,9 +913,9 @@
       },
       {
         "q_en": "Can I get admitted without a written test?",
-        "a_en": "Yes, if your combined SSC + HSC GPA is 7.00 or above (same for every bachelor's program, including LL.B.). You must still attend the viva voce and the English Placement Test.",
+        "a_en": "Yes, if your combined SSC + HSC GPA is 7.00 or above (8.00 or above for LL.B.). You must still attend the viva voce and the English Placement Test.",
         "q_bn": "লিখিত পরীক্ষা ছাড়া কি ভর্তি হওয়া যায়?",
-        "a_bn": "হ্যাঁ, যদি এসএসসি + এইচএসসি মিলিয়ে জিপিএ ৭.০০ বা তার বেশি হয় (এলএল.বি-সহ সব ব্যাচেলর প্রোগ্রামে একই)। তবে ভাইভা ও ইংরেজি প্লেসমেন্ট টেস্ট দিতে হবে।"
+        "a_bn": "হ্যাঁ, যদি এসএসসি + এইচএসসি মিলিয়ে জিপিএ ৭.০০ বা তার বেশি হয় (এলএল.বি-তে ৮.০০ বা তার বেশি)। তবে ভাইভা ও ইংরেজি প্লেসমেন্ট টেস্ট দিতে হবে।"
       },
       {
         "q_en": "What documents do I need?",
@@ -833,13 +939,19 @@
   },
   "chatbot_rules": [
     "Answer only from this data and the existing admission data. If a value is null or listed under not_found, say it is not published and refer to the Admission Office.",
-    "For anything not available (Fashion GPA requirement, trimester fees, waiver percentages, hostel, transport, orientation date, diploma fees for non-engineering programs), say \"this information is not available\" and show the Admission Office numbers: 01851120791, 01773225500, 01773225511, phone +88 02333369877. Address: 7-14, Nikunja Housing Society, South Khulshi, Chattogram.",
+    "For anything not available (trimester fees, waiver percentages, hostel, transport, diploma fees for non-engineering programs), say \"this information is not available\" and show the Admission Office numbers: 01851120791, 01773225500, 01773225511, phone +88 02333369877. Address: 7-14, Nikunja Housing Society, South Khulshi, Chattogram.",
     "Use 'trimester' (Bangla: ট্রাইমেস্টার), never 'semester'.",
     "Never guess department chairmen, email addresses, late-fee amounts, or waiver percentages.",
     "Master's totals already include the BDT 18,000 non-refundable admission fee.",
     "When two official pages disagree (see data_conflicts), tell the student both figures and ask them to confirm with the office.",
     "For payment account numbers always also link the official payment policy page.",
-    "Reply in the language the student used (Bangla or English)."
+    "Reply in the language the student used (Bangla or English).",
+    "For MBA and MCSE, ask for the student's academic background (and job experience for MBA) before giving a total fee.",
+    "Fee totals always include the BDT 18,000 non-refundable admission fee. Never compute per-trimester or per-year fees.",
+    "If fee_status is not_published, reply that the fee is not published on the official site and refer to the Admission Office.",
+    "If a field has 'conflict' or confidence 'medium', say so and tell the student to confirm with the Admission Office.",
+    "Source 'derived_...' values must be labelled as calculated from credits x per-credit fee, not printed by the university.",
+    "Use 'trimester', not 'semester'."
   ],
   "university_profile": {
     "source_url": "https://www.portcity.edu.bd/HomePage/SubPageDetailsPara/42/Page/the-university-about-the-university",
@@ -1144,7 +1256,7 @@
   "admission_extra": {
     "source_url": "https://www.portcity.edu.bd/HomePage/SubPageDetailsPara/35/Page/admission-admission-test",
     "selection_basis": "Admission test, previous academic results, moral character and other related factors. Direct admission is not a fundamental right. The admission test includes a written exam and a viva voce.",
-    "written_test_exemption": "Applicants with total GPA 7.00 or above in SSC and HSC combined may skip the written test, but must attend the viva voce and the English Placement Test. The English section of the admission test counts as the Placement Test. Students who want a scholarship based on admission test performance may still sit for the written test.",
+    "written_test_exemption": "Applicants with total GPA 7.00 or above in SSC and HSC combined (8.00 for LL.B.) may skip the written test, but must attend the viva voce and the English Placement Test. The English section of the admission test counts as the Placement Test. Students who want a scholarship based on admission test performance may still sit for the written test.",
     "admission_form": {
       "fee_bdt": 500,
       "where": "Admission office, 7-14 Nikunja Housing Society, South Khulshi, Chattogram, or the online admission portal",
@@ -1217,7 +1329,7 @@
         },
         {
           "program": "LL.M. (Preliminary & Final)",
-          "requirement": "3-year Bachelor's degree and 2-year Bachelor of Laws from any recognized university"
+          "requirement": "3-year Bachelor of Laws from any recognized university (Admission Requirement page). The Admission FAQ says a 3-year Bachelor's degree and a 2-year Bachelor of Laws. Confirm with the Admission Office."
         },
         {
           "program": "M.A. in English (Final)",
@@ -1252,7 +1364,7 @@
         "M.S.S. in Economics (Final)",
         "M.Sc. in CSE (MCSE)"
       ],
-      "note": "Direct admission still requires a viva voce.",
+      "note": "Direct admission still requires a viva voce. Student must be physically present at the time of admission.",
       "admission_starts": "2026-09-14",
       "written_test_date": null,
       "class_start": "January 2027",
@@ -1304,104 +1416,344 @@
     ],
     "programs": [
       {
-        "name": "MBA",
-        "tuition_per_credit": 1700,
-        "total_credit_range": "42 to 66 depending on background",
-        "fresh_graduates_by_background": [
+        "id": "mba",
+        "level": "master",
+        "name": "Master of Business Administration (MBA)",
+        "department": "Department of Business Administration",
+        "faculty": "Faculty of Business Studies",
+        "tuition_per_credit_bdt": 1700,
+        "admission_fee_bdt": 18000,
+        "base_credits": 42,
+        "credits_and_fees_by_background": [
           {
-            "background": "B.A., B.Sc., B.S.S. (Pass)",
-            "credits": 66,
-            "total_fee": 130200
+            "background": "B.A., B.Com., B.Sc., B.S.S. (Pass)",
+            "fresh": {
+              "credits": 66,
+              "total_fee_bdt": 130200,
+              "source": "printed_on_official_site"
+            },
+            "with_experience": {
+              "2_years": {
+                "credits": 60,
+                "total_fee_bdt": 120000,
+                "source": "derived_credits_x_1700_plus_18000_not_printed_on_official_site"
+              },
+              "3_years": {
+                "credits": 54,
+                "total_fee_bdt": 109800,
+                "source": "derived_credits_x_1700_plus_18000_not_printed_on_official_site"
+              },
+              "4_years": {
+                "credits": 48,
+                "total_fee_bdt": 99600,
+                "source": "derived_credits_x_1700_plus_18000_not_printed_on_official_site"
+              }
+            }
           },
           {
             "background": "B.A./B.Sc./B.S.S. (Hons.), M.A., M.S.S.",
-            "credits": 60,
-            "total_fee": 120000
+            "fresh": {
+              "credits": 60,
+              "total_fee_bdt": 120000,
+              "source": "printed_on_official_site"
+            },
+            "with_experience": {
+              "2_years": {
+                "credits": 54,
+                "total_fee_bdt": 109800,
+                "source": "derived_credits_x_1700_plus_18000_not_printed_on_official_site"
+              },
+              "3_years": {
+                "credits": 48,
+                "total_fee_bdt": 99600,
+                "source": "derived_credits_x_1700_plus_18000_not_printed_on_official_site"
+              },
+              "4_years": {
+                "credits": 42,
+                "total_fee_bdt": 89400,
+                "source": "derived_credits_x_1700_plus_18000_not_printed_on_official_site"
+              }
+            }
           },
           {
             "background": "B.Sc. Engr., B.Com. (Hons.), M.Sc.",
-            "credits": 54,
-            "total_fee": 109800
+            "fresh": {
+              "credits": 54,
+              "total_fee_bdt": 109800,
+              "source": "printed_on_official_site"
+            },
+            "with_experience": {
+              "2_years": {
+                "credits": 48,
+                "total_fee_bdt": 99600,
+                "source": "derived_credits_x_1700_plus_18000_not_printed_on_official_site"
+              },
+              "3_years": {
+                "credits": 42,
+                "total_fee_bdt": 89400,
+                "source": "derived_credits_x_1700_plus_18000_not_printed_on_official_site"
+              },
+              "4_years": null
+            }
           },
           {
             "background": "M.Com.",
-            "credits": 48,
-            "total_fee": 99600
+            "fresh": {
+              "credits": 48,
+              "total_fee_bdt": 99600,
+              "source": "printed_on_official_site"
+            },
+            "with_experience": {
+              "2_years": {
+                "credits": 42,
+                "total_fee_bdt": 89400,
+                "source": "derived_credits_x_1700_plus_18000_not_printed_on_official_site"
+              },
+              "3_years": null,
+              "4_years": null
+            }
           },
           {
             "background": "M.Com. with Hons.",
-            "credits": 42,
-            "total_fee": 89400
+            "fresh": {
+              "credits": 42,
+              "total_fee_bdt": 89400,
+              "source": "printed_on_official_site"
+            },
+            "with_experience": {
+              "2_years": null,
+              "3_years": null,
+              "4_years": null
+            }
           },
           {
             "background": "BBA",
-            "credits": 42,
-            "total_fee": 89400
+            "fresh": {
+              "credits": 42,
+              "total_fee_bdt": 89400,
+              "source": "printed_on_official_site"
+            },
+            "with_experience": {
+              "2_years": null,
+              "3_years": null,
+              "4_years": null
+            }
           }
         ],
-        "job_experience_note": "Credits are reduced for 2, 3 and 4 years of business-related job experience (Pass background: 60 / 54 / 48). Total fees are not printed.",
-        "job_experience_total_fee": null
+        "fee_note": "Totals printed on the official site exist only for fresh graduates. Totals with job experience are derived (credits x 1,700 + 18,000). The bot must say they are not printed and ask the student to confirm with the Admission Office.",
+        "job_experience_rule": "Experience must be business related and is counted from the result of the last degree.",
+        "majors": [
+          "Accounting",
+          "HRM",
+          "Finance",
+          "Marketing"
+        ],
+        "eligibility": [
+          "GPA 2.50 or second division in both SSC and HSC (or equivalent) from the relevant group",
+          "Second class or equivalent CGPA (2.50) in the bachelor's degree from a relevant subject/group",
+          "Graduates (B.A./B.Sc./B.Com./B.S.S. or equivalent) or Master's degree from any discipline"
+        ],
+        "written_test": {
+          "group": "MBA (Regular)",
+          "total": 50,
+          "parts": {
+            "English (SAT based)": 30,
+            "Quantitative Skill & Analytical Ability": 10,
+            "General Knowledge": 10
+          }
+        }
       },
       {
+        "id": "exec_mba",
+        "level": "master",
+        "name": "Executive MBA",
+        "fee_status": "not_published",
+        "direct_admission": true,
+        "note": "Listed on the admission and direct-admission pages. No fee, credits or requirement found on the official fee or program pages."
+      },
+      {
+        "id": "llm_final",
+        "level": "master",
         "name": "LL.M. (Final)",
+        "department": "Department of Law",
+        "faculty": "Faculty of Humanities, Social Sciences & Law",
         "credits": 36,
-        "tuition_per_credit": 1500,
-        "total_fee": 72000
+        "tuition_per_credit_bdt": 1500,
+        "admission_fee_bdt": 18000,
+        "total_fee_bdt": 72000,
+        "eligibility": [
+          "4-year Bachelor of Laws from any recognized university"
+        ]
       },
       {
+        "id": "llm_prel_final",
+        "level": "master",
+        "name": "LL.M. (Preliminary & Final)",
+        "department": "Department of Law",
+        "faculty": "Faculty of Humanities, Social Sciences & Law",
+        "credits": 72,
+        "tuition_per_credit_bdt": 1500,
+        "admission_fee_bdt": 18000,
+        "total_fee_bdt": 126000,
+        "fee_source": "https://www.portcity.edu.bd/HomePage/DepatmentDetails/21/Portfolio/l-l-m",
+        "fee_status": "published_on_program_page_only",
+        "note": "Not on the master's fee page, but the LL.M. program page prints 72 credits and Tk 1,26,000. Check: 72 x 1500 + 18000 = 126000.",
+        "eligibility_conflict": {
+          "admission_requirement_page": "3 years Bachelor of Laws from any recognized university",
+          "your_knowledge_base_file_2": "3-year Bachelor's degree and 2-year Bachelor of Laws (cites the Admission FAQ; I could not open that page)",
+          "action": "Show the Admission Requirement page wording and tell the student to confirm with the Admission Office."
+        }
+      },
+      {
+        "id": "ma_english_final",
+        "level": "master",
         "name": "M.A. in English (Final)",
+        "department": "Department of English",
+        "faculty": "Faculty of Humanities, Social Sciences & Law",
         "credits": 42,
-        "tuition_per_credit": 1300,
-        "total_fee": 72600
+        "tuition_per_credit_bdt": 1300,
+        "admission_fee_bdt": 18000,
+        "total_fee_bdt": 72600,
+        "eligibility": [
+          "B.A. (Hons.) in English or 4-year Bachelor's degree in English from any recognized university"
+        ],
+        "structure": "Program page: minimum 30 credits of coursework in literature, linguistics or TESOL; an optional 6-credit thesis after the qualifying exam; reading proficiency in at least one foreign language is required.",
+        "structure_note": "The page says 30 credits of coursework while the fee table says 42 total credits. Do not reconcile these; quote each as published."
       },
       {
+        "id": "ma_english_prel_final",
+        "level": "master",
+        "name": "M.A. in English (Preliminary & Final)",
+        "fee_status": "not_published",
+        "eligibility": [
+          "Graduates (B.A./B.Sc./B.Com./B.S.S. or equivalent) or Master's degree from any discipline"
+        ]
+      },
+      {
+        "id": "mss_journalism_final",
+        "level": "master",
         "name": "M.S.S. in Broadcast & Print Journalism (Final)",
+        "department": "Department of Journalism and Media Studies",
+        "faculty": "Faculty of Humanities, Social Sciences & Law",
         "credits": 30,
-        "tuition_per_credit": 1300,
-        "total_fee": 57000
+        "tuition_per_credit_bdt": 1300,
+        "admission_fee_bdt": 18000,
+        "total_fee_bdt": 57000,
+        "eligibility": [
+          "4-year Bachelor's degree in Journalism from any recognized university"
+        ],
+        "special_courses": [
+          "Media Research & Cultural Analysis",
+          "Peace Journalism",
+          "New Media Studies",
+          "Advanced Reporting & Editing",
+          "Development Journalism"
+        ],
+        "options": "Thesis, project or internship is available."
       },
       {
-        "name": "M.Sc. in CSE (MCSE)",
-        "tuition_per_credit": 1500,
-        "by_background": [
+        "id": "mss_journalism_prel_final",
+        "level": "master",
+        "name": "M.S.S. in Broadcast & Print Journalism (Preliminary & Final)",
+        "fee_status": "not_published",
+        "eligibility": [
+          "Graduates (B.A./B.Sc./B.Com./B.S.S. or equivalent) or Master's degree from any discipline"
+        ]
+      },
+      {
+        "id": "mss_economics",
+        "level": "master",
+        "name": "M.S.S. in Economics (Preliminary & Final / Final)",
+        "fee_status": "not_published",
+        "note": "Appears on the admission pages. There is no fee, no Economics department and no program page in the department list. Eligibility: Prel. & Final = graduates of any discipline; Final = 4-year Bachelor's in Economics."
+      },
+      {
+        "id": "mcse",
+        "level": "master",
+        "name": "M.Sc. in Computer Science and Engineering (MCSE)",
+        "department": "Department of Computer Science and Engineering",
+        "faculty": "Faculty of Science and Engineering",
+        "tuition_per_credit_bdt": 1500,
+        "admission_fee_bdt": 18000,
+        "options_by_background": [
           {
             "background": "B.Sc. in CSE/CSI/CS (4 years)",
-            "credits": 36,
-            "total_fee": 72000,
-            "tracks": "Thesis or Project"
+            "prerequisite": 0,
+            "total_credits": 36,
+            "total_fee_bdt": 72000,
+            "tracks": {
+              "thesis": {
+                "theory": 24,
+                "thesis": 12
+              },
+              "project": {
+                "theory": 30,
+                "project": 6
+              }
+            }
           },
           {
-            "background": "B.Sc. in CSE/CSI/CS (3 years), EEE, Applied Physics (4 years)",
-            "credits": 48,
-            "total_fee": 90000,
-            "tracks": "Thesis or Project"
+            "background": "B.Sc. in CSE/CSI/CS (3 years) / EEE / Applied Physics (4 years)",
+            "prerequisite": 12,
+            "total_credits": 48,
+            "total_fee_bdt": 90000,
+            "tracks": {
+              "thesis": {
+                "theory": 24,
+                "thesis": 12
+              },
+              "project": {
+                "theory": 30,
+                "project": 6
+              }
+            }
           },
           {
-            "background": "Applied Physics (3 years), M.Sc. (Physics/Math)",
-            "credits": 54,
-            "total_fee": 99000,
-            "tracks": "Thesis or Project"
+            "background": "Applied Physics (3 years) / M.Sc. (Physics / Math)",
+            "prerequisite": 18,
+            "total_credits": 54,
+            "total_fee_bdt": 99000,
+            "tracks": {
+              "thesis": {
+                "theory": 24,
+                "thesis": 12
+              },
+              "project": {
+                "theory": 30,
+                "project": 6
+              }
+            }
           },
           {
             "background": "B.Sc. (Pass with Math Physics)",
-            "credits": 66,
-            "total_fee": 117000,
-            "tracks": "Project only"
+            "prerequisite": 30,
+            "total_credits": 66,
+            "total_fee_bdt": 117000,
+            "tracks": {
+              "project": {
+                "theory": 30,
+                "project": 6
+              }
+            }
           }
+        ],
+        "eligibility": [
+          "B.Sc. in CSE or other relevant subjects"
         ]
       }
     ],
     "fee_not_published": [
-      "LL.M. (Prel. & Final)",
-      "M.A. in English (Prel.)",
-      "M.S.S. Journalism (Prel.)",
       "Executive MBA",
+      "M.A. in English (Prel. & Final)",
+      "M.S.S. Journalism (Prel. & Final)",
       "M.S.S. in Economics"
     ],
     "international_students": {
       "trimester_fee_bdt": 5000,
       "note": "Listed on the master's fee page for international students. Unclear whether it applies to bachelor's."
-    }
+    },
+    "fee_note": "Totals printed on the official site exist only for fresh graduates. Totals with job experience are derived (credits x 1,700 + 18,000). The bot must say they are not printed and ask the student to confirm with the Admission Office.",
+    "direct_admission_last_date": "2026-12-09"
   },
   "other_fees_and_charges": {
     "source_url": "https://www.portcity.edu.bd/HomePage/SubPageDetailsPara/29/Page/academic-examination-policy",
@@ -1815,14 +2167,17 @@
     "image_note": "Images belong to PCIU. Save them into public/images instead of hot-linking and credit PCIU."
   },
   "data_conflicts": [
-    "BBA credits: fee page says 130 (your site uses 130), the Dean's office page says 127. Confirm with the Admission Office.",
     "Improvement exam fee: the exam policy page says Tk 600 per credit hour, the FAQ page says 40% of the course fee for mid-term and 60% for final. The bot should show both and ask the student to confirm with the Controller of Examinations.",
     "M.S.S. in Economics is in the admission/direct-admission pages but has no fee on the master's fee page and no Economics department in the department list.",
     "The first admission schedule page listed direct-admission programs without M.S.S. in Economics. The Direct Admission page includes it. This file uses the Direct Admission page.",
     "Some policy pages say 'semester'. The admission pages use 'trimester'.",
     "The history page ends in mid-2024, so it does not show newer events.",
-    "LL.M. (Preliminary & Final) eligibility: the admission requirement page says a 3-year Bachelor of Laws; the admission FAQ page says a 3-year Bachelor's degree and a 2-year Bachelor of Laws. Confirm with the Admission Office.",
-    "LL.B. direct admission GPA: an older page said 8.00, but the official Direct Admission page (checked 2026-11-25) gives one 7.00 threshold for all bachelor's programs and no separate LL.B. figure. This file uses 7.00."
+    "BBA credits: 130 (fee page) vs 127 (program page).",
+    "BBA, LL.B. and Fashion Design: program pages say 'science background'; the Admission Requirement page does not.",
+    "LL.M. (Prel. & Final) eligibility wording differs between sources.",
+    "Vice Chancellor: the VC office page names Prof. Dr. Mohammad Tayub Chowdhury; the history page (ends mid-2024) says Prof. Dr. Md. Nural Anwar became VC in Nov 2021. Use the VC office page.",
+    "Fashion Design eligibility: the program page says GPA 2.50 in both with science background, but the Admission Requirement page does not list Fashion Design. Confirm with the Admission Office.",
+    "LL.B. direct admission GPA: 8.00 (confirmed by the site owner on 2026-11-29). An earlier check of the Direct Admission page read one 7.00 threshold for all programs."
   ],
   "not_found": [
     "Contact email addresses",
@@ -1832,16 +2187,13 @@
     "Orientation date for January 2027 intake",
     "Class schedule, exam schedule and academic calendar contents (pages exist but were not read)",
     "Lab list, forum details, hostel/transport information (no hostel or transport page was found in the menu)",
-    "Fashion Design & Technology GPA requirement",
     "Per-trimester or per-year tuition fee breakdown",
-    "Diploma-background fees for BBA, LL.B., English, Journalism and Fashion, and credits waived for diploma holders",
     "Hostel information",
     "Transport information",
     "Canteen information",
     "Placement statistics",
     "Passing marks and syllabus of the admission test",
     "How to apply for need-based financial aid and conditions for keeping a scholarship",
-    "Fees for Executive MBA, LL.M. (Preliminary & Final), M.A. in English (Preliminary & Final), M.S.S. in Journalism (Preliminary & Final) and M.S.S. in Economics",
     "Lab, library, retake and improvement exam fees",
     "Answers to these topics on the university FAQ page were not collected: course registration (new and existing students, add/drop, late registration, extra courses, extending beyond six years), dropping a semester, continuing after dropping three or more semesters, incomplete midterm or final exams, minimum CGPA for the certificate, choosing an internship supervisor. Refer students to the FAQ page or the Admission Office."
   ],
@@ -2025,13 +2377,58 @@
       "q_bn": "কোন কোন বিভাগে কী কী প্রোগ্রাম আছে?",
       "a_en": "Bachelor's: BBA, LL.B. (Hons.), B.A. (Hons.) in English, B.S.S. (Hons.) in Broadcast & Print Journalism, B.Sc. in CSE, Civil, EEE, Textile Engineering and Fashion Design & Technology. Master's: MBA, Executive MBA, LL.M., M.A. in English, M.S.S. in Journalism, M.S.S. in Economics and MCSE.",
       "a_bn": "ব্যাচেলর: BBA, LL.B. (Hons.), B.A. (Hons.) English, B.S.S. (Hons.) Broadcast & Print Journalism, B.Sc. CSE, Civil, EEE, Textile Engineering এবং Fashion Design & Technology। মাস্টার্স: MBA, Executive MBA, LL.M., M.A. English, M.S.S. Journalism, M.S.S. Economics ও MCSE।"
+    },
+    {
+      "q_en": "What is the fee for LL.M. (Preliminary & Final)?",
+      "q_bn": "LL.M. (Preliminary & Final)-এর ফি কত?",
+      "a_en": "LL.M. (Preliminary & Final) is 72 credits at BDT 1,500 per credit. Total BDT 1,26,000, including the BDT 18,000 non-refundable admission fee.",
+      "a_bn": "LL.M. (Preliminary & Final) ৭২ ক্রেডিট, প্রতি ক্রেডিট ১,৫০০ টাকা। ভর্তি ফি ১৮,০০০ টাকা (ফেরতযোগ্য নয়) সহ মোট ১,২৬,০০০ টাকা।"
+    },
+    {
+      "q_en": "How many credits is the BBA?",
+      "q_bn": "BBA-তে কত ক্রেডিট?",
+      "a_en": "The fee page uses 130 credits, but the BBA program page says 127 credits (35 core, 6 major courses and a project/internship/thesis). Please confirm with the Admission Office.",
+      "a_bn": "ফি পেজে ১৩০ ক্রেডিট ধরা হয়েছে, কিন্তু BBA প্রোগ্রাম পেজে ১২৭ ক্রেডিট (৩৫ কোর, ৬ মেজর কোর্স ও প্রজেক্ট/ইন্টার্নশিপ/থিসিস) লেখা। অনুগ্রহ করে ভর্তি অফিসে নিশ্চিত হোন।"
+    },
+    {
+      "q_en": "What are the BBA majors?",
+      "q_bn": "BBA-তে কোন কোন মেজর আছে?",
+      "a_en": "BBA majors are Accounting, HRM, Finance and Marketing.",
+      "a_bn": "BBA-তে Accounting, HRM, Finance ও Marketing মেজর আছে।"
+    },
+    {
+      "q_en": "What are the requirements for Fashion Design?",
+      "q_bn": "Fashion Design-এ ভর্তির যোগ্যতা কী?",
+      "a_en": "The program page lists GPA 2.50 in both SSC and HSC with a science background. The main Admission Requirement page does not list this program by name, so please confirm with the Admission Office.",
+      "a_bn": "প্রোগ্রাম পেজে SSC ও HSC-তে ন্যূনতম GPA ২.৫০ এবং বিজ্ঞান ব্যাকগ্রাউন্ডের কথা আছে। মূল Admission Requirement পেজে এই প্রোগ্রামের নাম নেই, তাই ভর্তি অফিসে নিশ্চিত হোন।"
+    },
+    {
+      "q_en": "MBA fee with job experience?",
+      "q_bn": "চাকরির অভিজ্ঞতা থাকলে MBA-এর ফি কত?",
+      "a_en": "Credits are reduced with 2, 3 or 4 years of business-related experience, but the university does not print totals. At BDT 1,700 per credit plus the BDT 18,000 admission fee, the total is credits x 1,700 + 18,000. Ask me your degree and experience and I will calculate it. Confirm with the Admission Office.",
+      "a_bn": "২, ৩ বা ৪ বছর ব্যবসা-সংক্রান্ত অভিজ্ঞতায় ক্রেডিট কমে, কিন্তু বিশ্ববিদ্যালয় মোট ফি ছাপেনি। প্রতি ক্রেডিট ১,৭০০ টাকা ও ভর্তি ফি ১৮,০০০ টাকা ধরলে মোট = ক্রেডিট × ১,৭০০ + ১৮,০০০। আপনার ডিগ্রি ও অভিজ্ঞতা বললে হিসাব করে দেব। ভর্তি অফিসে নিশ্চিত হোন।"
     }
   ],
   "knowledge_base_meta": {
     "description": "Complete extra knowledge for the UnishohayAI PCIU chatbot. Merge each top-level key into data/admission-info.json (keys that already exist on your site, such as bachelor fees and eligibility, were left out on purpose).",
     "collected_from": "https://www.portcity.edu.bd/",
     "last_verified": "2026-11-25",
-    "language_note": "Official site says 'trimester'. Some policy pages still say 'semester'. The bot should say trimester."
+    "language_note": "Official site says 'trimester'. Some policy pages still say 'semester'. The bot should say trimester.",
+    "programs_patch": {
+      "applied": "2026-11-29",
+      "corrections": [
+        "C1: Set LL.M. (Prel. & Final): 72 credits, 1,500 per credit, total 1,26,000 (includes the 18,000 admission fee).",
+        "C2: Store it as medium confidence with the confirm-with-office note (see programs[fashion]).",
+        "C3: Keep 130 for fee math. Add credits_program_page = 127 and make the bot show both when asked about credits.",
+        "C4: Use the Admission Requirement page. Do not tell a commerce or arts student they need science.",
+        "C5: Keep the Admission Requirement wording and add the confirm-with-office note until you check the FAQ page.",
+        "C6: Added derived totals (credits x 1,700 + 18,000), flagged source = derived. Delete them if you want the bot to print only official figures.",
+        "C7: Added under each program.",
+        "C8: Keep the official figure. Never let the bot derive diploma credits.",
+        "C9: Store 351900.",
+        "C10: Keep as is, but do not show a fee for it."
+      ]
+    }
   },
   "faculty_members": {
     "source_note": "Names and designations copied exactly as published on the official PCIU teacher-list pages (one per department). Lists include adjunct faculty and teachers on study leave. summary_csv_count comes from department_summary.csv and is lower because it was an older count.",

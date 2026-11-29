@@ -4,6 +4,7 @@
  * Only copies values from the dataset; never calculates or guesses.
  */
 import { admission, bdt, contact, eligibility, facultyDepts, facultyDeptKeys, fees, links, programs, retrieveContext, toLangDigits, type Topic } from "./admission-data";
+import { masterLines, wantedMasters } from "./answer";
 import type { Lang } from "@/types";
 import { detectSmallTalk, ONLY_PCIU, smallTalkReply } from "./small-talk";
 
@@ -14,7 +15,7 @@ const L = {
     steps: "How to apply", docs: "Required documents", sch: "Scholarships", pay: "How to pay", uni: "About PCIU", campus: "Campus & facilities",
     credits: "credits", perCredit: "per credit", total: "Total", diploma: "Diploma background", admFee: "Admission fee (non-refundable)",
     form: "Admission form", minGpa: "Minimum GPA (SSC / HSC)", na: "not published",
-    direct: "Direct admission: combined SSC + HSC GPA 7.00 or above (all bachelor's programs, including LL.B.); written test exempted, viva and English placement test required.",
+    direct: "Direct admission: combined SSC + HSC GPA 7.00 or above (8.00 or above for LL.B.); written test exempted, but the viva voce and the English Placement Test are required. Below that, take the written test plus viva voce.",
     masters: "Master's programs (totals include the BDT 18,000 admission fee)", atForm: "With the application form", atAdm: "At admission",
     test: "Admission test marks", other: "Other fees & charges", rules: "Academic rules", contact: "Contact PCIU", lead: "Leadership",
     notFound: "This is not published in the official PCIU data I have, so I can't answer it reliably.",
@@ -31,7 +32,7 @@ const L = {
     steps: "আবেদনের ধাপ", docs: "প্রয়োজনীয় কাগজপত্র", sch: "বৃত্তি", pay: "ফি পরিশোধের উপায়", uni: "পিসিআইইউ পরিচিতি", campus: "ক্যাম্পাস ও সুবিধা",
     credits: "ক্রেডিট", perCredit: "প্রতি ক্রেডিট", total: "মোট", diploma: "ডিপ্লোমা ব্যাকগ্রাউন্ড", admFee: "ভর্তি ফি (অফেরতযোগ্য)",
     form: "ভর্তি ফর্ম", minGpa: "ন্যূনতম জিপিএ (এসএসসি / এইচএসসি)", na: "প্রকাশিত নয়",
-    direct: "সরাসরি ভর্তি: এসএসসি + এইচএসসি মিলিয়ে জিপিএ ৭.০০ বা বেশি (এলএল.বি-সহ সব ব্যাচেলর প্রোগ্রাম); লিখিত পরীক্ষা লাগবে না, তবে ভাইভা ও ইংরেজি প্লেসমেন্ট টেস্ট দিতে হবে।",
+    direct: "সরাসরি ভর্তি: এসএসসি + এইচএসসি মিলিয়ে জিপিএ ৭.০০ বা বেশি (এলএল.বি-তে ৮.০০ বা বেশি); লিখিত পরীক্ষা লাগবে না, তবে ভাইভা ও ইংরেজি প্লেসমেন্ট টেস্ট দিতে হবে। এর কম হলে লিখিত পরীক্ষা ও ভাইভা দিতে হবে।",
     masters: "মাস্টার্স প্রোগ্রাম (মোট ফিতে ১৮,০০০ টাকা ভর্তি ফি ধরা আছে)", atForm: "আবেদন ফর্মের সাথে", atAdm: "ভর্তির সময়",
     test: "ভর্তি পরীক্ষার নম্বর বণ্টন", other: "অন্যান্য ফি", rules: "একাডেমিক নিয়ম", contact: "পিসিআইইউ-তে যোগাযোগ", lead: "নেতৃত্ব",
     notFound: "এই তথ্য আমার কাছে থাকা অফিসিয়াল পিসিআইইউ ডেটায় প্রকাশিত নয়, তাই নির্ভরযোগ্য উত্তর দিতে পারছি না।",
@@ -96,7 +97,11 @@ export function fallbackAnswer(question: string, recent: string[], lang: Lang) {
             return `- **${pname(id)}**: ${d(f.total_credits)} ${t.credits}, ${money(f.tuition_per_credit)} ${t.perCredit}; ${t.total}: **${money(f.total_fee_hsc)}**${dip}`;
           })
         );
-        if (ids.includes("bba")) out.push(`- ⚠ ${tf.by_program.bba.credits_conflict_note}`);
+        for (const id of ids) {
+          const f = fees[id];
+          if (f.credits_conflict_note) out.push(`- ⚠ ${f.credits_conflict_note} ${t.confirm}`);
+          if (f.diploma_note && r.programIds.length) out.push(`- ${f.diploma_note}`);
+        }
         if (asks(/semester|trimester|per year|yearly|monthly|সেমিস্টার|ট্রাইমেস্টার|বছর|মাসে/)) out.push(`- ${t.perTerm}`, `- ${officeReferral(lang)}`);
         break;
       case "eligibility":
@@ -105,13 +110,14 @@ export function fallbackAnswer(question: string, recent: string[], lang: Lang) {
           ...ids.map((id) => {
             const e = eligibility[id];
             const gpa = e.min_ssc_gpa == null ? t.na : `${d(e.min_ssc_gpa.toFixed(2))} / ${d((e.min_hsc_gpa ?? 0).toFixed(2))}`;
-            return `- **${pname(id)}**: ${t.minGpa} ${gpa}${e.published_text ? ` (${e.published_text})` : ""}`;
+            const warn = [e.confidence === "medium" ? e.note : "", r.programIds.length ? e.background_conflict : "", e.direct_admission_note].filter(Boolean).map((x) => `\n  - ⚠ ${x}`).join("");
+            return `- **${pname(id)}**: ${t.minGpa} ${gpa}${e.published_text ? ` (${e.published_text})` : ""}${warn}`;
           }),
           `- ${t.direct}`
         );
         break;
       case "admission_dates":
-        out.push(`### ${t.dates}`, ...Object.entries(admission.admission_dates.bachelors).map(([k, v]) => `- ${k.replace(/_/g, " ")}: **${v ?? t.na}**`));
+        out.push(`### ${t.dates}`, ...Object.entries(admission.admission_dates.bachelors).map(([k, v]) => `- ${k.replace(/_/g, " ")}: **${v ?? (k === "orientation" ? admission.admission_dates.orientation_status : t.na)}**`), `- master's direct admission last date: **${admission.admission_dates.masters.direct_admission_last_date}**`);
         break;
       case "admission_procedure":
         out.push(`### ${t.steps}`, ...admission.admission_procedure.steps.map((st, i) => `${i + 1}. ${lang === "bn" ? st.bn : st.en}`));
@@ -125,16 +131,7 @@ export function fallbackAnswer(question: string, recent: string[], lang: Lang) {
         break;
       }
       case "masters":
-        out.push(
-          `### ${t.masters}`,
-          ...admission.masters_programs_and_fees.programs.flatMap((p) => {
-            const list = "fresh_graduates_by_background" in p ? p.fresh_graduates_by_background : "by_background" in p ? p.by_background : null;
-            if (list) return list.map((b) => `- **${p.name}** (${b.background}): ${d(b.credits)} ${t.credits}, ${t.total} **${money(b.total_fee)}**`);
-            const q = p as { credits: number; total_fee: number };
-            return [`- **${p.name}**: ${d(q.credits)} ${t.credits}, ${t.total} **${money(q.total_fee)}**`];
-          }),
-          `- ${lang === "bn" ? "ফি প্রকাশিত নয়" : "Fee not published"}: ${admission.masters_programs_and_fees.fee_not_published.join(", ")}`
-        );
+        out.push(`### ${t.masters}`, ...wantedMasters(q).flatMap((p) => masterLines(p, lang)));
         break;
       case "other_fees":
         out.push(`### ${t.other}`, ...admission.other_fees_and_charges.items.map((i) => `- ${i.name}: **${i.amount == null ? i.note ?? t.na : money(i.amount)}**${i.amount != null && i.note ? ` (${i.note})` : ""}`));
@@ -223,9 +220,12 @@ export function fallbackAnswer(question: string, recent: string[], lang: Lang) {
     }
   }
   if (r.confirm) out.push(`\n_${t.confirm}_`);
-  return { ...base, sourced: true, text: out.join("\n") };
+  return { ...base, sourced: true, text: toTrimester(out.join("\n")) };
 }
 
 function TOPIC_TITLE(lang: Lang, en: string, bn: string) {
   return lang === "bn" ? bn : en;
 }
+
+/** PCIU uses trimesters: some policy pages still say "semester". */
+export const toTrimester = (s: string) => s.replace(/semester/g, "trimester").replace(/Semester/g, "Trimester").replace(/সেমিস্টার/g, "ট্রাইমেস্টার");
