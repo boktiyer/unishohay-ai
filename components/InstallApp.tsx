@@ -9,15 +9,28 @@ interface BeforeInstallPromptEvent extends Event {
   userChoice: Promise<{ outcome: "accepted" | "dismissed" }>;
 }
 
-/** Registers the service worker and shows an "Install app" button when the browser allows it. */
+/** Registers the service worker after page load (idle) so it never competes with initial Slow 4G loading. */
 export default function InstallApp() {
   const { lang } = useLang();
   const [deferred, setDeferred] = useState<BeforeInstallPromptEvent | null>(null);
 
   useEffect(() => {
-    if ("serviceWorker" in navigator && process.env.NODE_ENV === "production") {
-      navigator.serviceWorker.register("/sw.js").catch(() => {});
-    }
+    const registerSw = () => {
+      if ("serviceWorker" in navigator && process.env.NODE_ENV === "production") {
+        navigator.serviceWorker.register("/sw.js").catch(() => {});
+      }
+    };
+    const scheduleRegister = () => {
+      const ric = typeof window !== "undefined" ? (window as Window & { requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number }).requestIdleCallback : undefined;
+      if (typeof ric === "function") {
+        ric(registerSw, { timeout: 4000 });
+      } else {
+        globalThis.setTimeout(registerSw, 2500);
+      }
+    };
+    if (document.readyState === "complete") scheduleRegister();
+    else window.addEventListener("load", scheduleRegister, { once: true });
+
     const onPrompt = (e: Event) => {
       e.preventDefault();
       setDeferred(e as BeforeInstallPromptEvent);
@@ -26,6 +39,7 @@ export default function InstallApp() {
     window.addEventListener("beforeinstallprompt", onPrompt);
     window.addEventListener("appinstalled", onInstalled);
     return () => {
+      window.removeEventListener("load", scheduleRegister);
       window.removeEventListener("beforeinstallprompt", onPrompt);
       window.removeEventListener("appinstalled", onInstalled);
     };

@@ -1,6 +1,6 @@
-/* UnishohayAI service worker: offline support for pages and static assets. The chat API is never cached. */
-const CACHE = "unishohay-v3";
-const PRECACHE = ["/", "/chat", "/admission-guide", "/tools", "/offline.html", "/images/logo.png", "/images/logo-mark.png", "/icons/icon-192.png"];
+/* UnishohayAI service worker: lightweight offline fallback. Chat API is never cached. */
+const CACHE = "unishohay-v4";
+const PRECACHE = ["/offline.html", "/images/logo-mark.png", "/icons/icon-192.png"];
 
 self.addEventListener("install", (event) => {
   event.waitUntil(caches.open(CACHE).then((c) => c.addAll(PRECACHE)).then(() => self.skipWaiting()));
@@ -34,7 +34,7 @@ self.addEventListener("fetch", (event) => {
   }
 
   // Hashed build assets, images, fonts: cache first.
-  if (url.pathname.startsWith("/_next/static/") || /\.(png|svg|jpg|jpeg|webp|ico|woff2?)$/.test(url.pathname)) {
+  if (url.pathname.startsWith("/_next/static/") || /\.(png|svg|jpg|jpeg|webp|avif|ico|woff2?)$/.test(url.pathname)) {
     event.respondWith(
       caches.match(req).then(
         (hit) =>

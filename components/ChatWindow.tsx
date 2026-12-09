@@ -240,7 +240,7 @@ export default function ChatWindow({
         }}
       />
 
-      <section className="relative flex min-w-0 flex-1 flex-col">
+      <main className="relative flex min-w-0 flex-1 flex-col">
         <div className="flex items-center justify-between gap-2 border-b border-slate-200/60 px-3 py-2 dark:border-white/5">
           <button onClick={() => setSidebarOpen(true)} className="btn-ghost h-9 px-3 text-sm md:hidden" aria-label={t("history")}>
             <PanelLeft size={16} /> {t("history")}
@@ -249,6 +249,8 @@ export default function ChatWindow({
           <button
             onClick={() => activeId && updateConv(activeId, (c) => ({ ...c, messages: [] }))}
             disabled={!messages.length || loading}
+            aria-label={t("clear")}
+            title={t("clear")}
             className="btn-ghost h-9 px-3 text-sm disabled:pointer-events-none disabled:opacity-40"
           >
             <Eraser size={15} /> <span className="hidden sm:inline">{t("clear")}</span>
@@ -296,7 +298,7 @@ export default function ChatWindow({
           <ChatInput onSend={send} onStop={stop} loading={loading} />
           <p className="mt-2 text-center text-[11px] text-slate-600 dark:text-slate-400">{t("disclaimer")}</p>
         </div>
-      </section>
+      </main>
     </div>
   );
 }

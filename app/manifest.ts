@@ -23,6 +23,7 @@ export default function manifest(): MetadataRoute.Manifest {
       { name: "AI Chat", url: "/chat", icons: [{ src: "/icons/icon-192.png", sizes: "192x192" }] },
       { name: "Admission Guide", url: "/admission-guide", icons: [{ src: "/icons/icon-192.png", sizes: "192x192" }] },
       { name: "Tools", url: "/tools", icons: [{ src: "/icons/icon-192.png", sizes: "192x192" }] },
+      { name: "Cover Page", url: "/cover-page", icons: [{ src: "/icons/icon-192.png", sizes: "192x192" }] },
     ],
   };
 }

@@ -6,8 +6,8 @@ import "./globals.css";
 
 const jakarta = Plus_Jakarta_Sans({ subsets: ["latin"], variable: "--font-jakarta", display: "swap" });
 const bangla = Hind_Siliguri({
-  subsets: ["bengali", "latin"],
-  weight: ["400", "600", "700"],
+  subsets: ["bengali"],
+  weight: ["400", "700"],
   variable: "--font-bangla",
   display: "swap",
 });
