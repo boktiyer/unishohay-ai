@@ -29,10 +29,11 @@ export default function Sidebar({ conversations, activeId, open, onClose, onSele
 
   return (
     <>
-      {open && <div className="fixed inset-0 z-30 bg-black/40 md:hidden" onClick={onClose} />}
+      {open && <div className="fixed inset-0 z-40 bg-black/40 md:hidden" onClick={onClose} />}
       <aside
+        aria-label={t("history")}
         className={clsx(
-          "fixed inset-y-0 left-0 z-40 flex w-72 flex-col border-r border-slate-200/70 bg-white/95 p-3 backdrop-blur-xl transition-transform dark:border-white/5 dark:bg-night/95",
+          "fixed inset-y-0 left-0 z-50 flex w-72 flex-col border-r border-slate-200/70 bg-white/95 p-3 backdrop-blur-xl transition-transform dark:border-white/5 dark:bg-night/95",
           "md:static md:z-0 md:translate-x-0 md:bg-white/40 md:dark:bg-white/[0.02]",
           open ? "translate-x-0" : "-translate-x-full"
         )}
@@ -61,6 +62,7 @@ export default function Sidebar({ conversations, activeId, open, onClose, onSele
                 <>
                   <input
                     autoFocus
+                    aria-label={t("rename")}
                     value={draft}
                     onChange={(e) => setDraft(e.target.value)}
                     onKeyDown={(e) => {
@@ -87,7 +89,7 @@ export default function Sidebar({ conversations, activeId, open, onClose, onSele
             </div>
           ))}
         </div>
-        <p className="mt-auto border-t border-slate-200/70 px-2 pt-3 text-center text-xs text-slate-400 dark:border-white/5">© {new Date().getFullYear()} {t("credit")}</p>
+        <p className="mt-auto border-t border-slate-200/70 px-2 pt-3 text-center text-xs text-slate-600 dark:border-white/5 dark:text-slate-400">© {new Date().getFullYear()} {t("credit")}</p>
       </aside>
     </>
   );

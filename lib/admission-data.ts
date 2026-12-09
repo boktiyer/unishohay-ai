@@ -1,5 +1,8 @@
 import raw from "@/data/admission-info.json";
-import type { Lang, MasterProgram, Program, ProgramEligibility, ProgramFee } from "@/types";
+import type { MasterProgram, Program, ProgramEligibility, ProgramFee } from "@/types";
+import { bdt, detectLang, evaluateEligibility, formatBDT, formatDate, programName, toLangDigits, type Background, type DirectThresholds, type EligibilityResult } from "./format";
+
+export { bdt, detectLang, formatBDT, formatDate, programName, toLangDigits, type Background, type DirectThresholds, type EligibilityResult };
 
 export const admission = raw;
 export const programs: Program[] = raw.departments.programs;
@@ -9,32 +12,6 @@ export const masters = raw.masters_programs_and_fees.programs as unknown as Mast
 export const links = raw.useful_links;
 export const contact = raw.contact;
 export const VERIFIED = raw.university.last_verified; // all sections share the same verification date
-
-export const detectLang = (text: string): Lang => (/[ঀ-৿]/.test(text) ? "bn" : "en");
-
-const bnDigits = "০১২৩৪৫৬৭৮৯";
-/** Format a BDT amount in the user's language, e.g. 3,17,000 / ৩,১৭,০০০ */
-export function formatBDT(n: number, lang: Lang): string {
-  const s = n.toLocaleString("en-IN");
-  return lang === "bn" ? s.replace(/\d/g, (d) => bnDigits[+d]) : s;
-}
-export const toLangDigits = (s: string | number, lang: Lang) =>
-  lang === "bn" ? String(s).replace(/\d/g, (d) => bnDigits[+d]) : String(s);
-/** "BDT 3,76,800" / "৳৩,৭৬,৮০০" */
-export const bdt = (n: number | null | undefined, lang: Lang) =>
-  n == null ? "—" : `${lang === "bn" ? "৳" : "BDT "}${formatBDT(n, lang)}`;
-
-export const programName = (p: Program, lang: Lang) => (lang === "bn" ? p.name_bn : p.name);
-
-const MONTHS = {
-  en: ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"],
-  bn: ["জানুয়ারি", "ফেব্রুয়ারি", "মার্চ", "এপ্রিল", "মে", "জুন", "জুলাই", "আগস্ট", "সেপ্টেম্বর", "অক্টোবর", "নভেম্বর", "ডিসেম্বর"],
-};
-/** "2026-11-25" -> "25 Nov 2026" / "২৫ নভেম্বর ২০২৬" */
-export function formatDate(iso: string, lang: Lang): string {
-  const [y, m, d] = iso.slice(0, 10).split("-").map(Number);
-  return toLangDigits(`${d} ${MONTHS[lang][m - 1]} ${y}`, lang);
-}
 
 /* ---------------- Retrieval ---------------- */
 
@@ -92,10 +69,10 @@ export const TOPICS = {
     kw: ["master", "mba", "ll.m", "llm", "mcse", "m.sc", "m.a.", "m.s.s", "postgrad", "executive", "মাস্টার্স", "এমবিএ", "স্নাতকোত্তর"],
   },
   other_fees: {
-    keys: ["other_fees_and_charges"],
-    label: { en: "Other Fees & Charges", bn: "অন্যান্য ফি" },
-    url: raw.other_fees_and_charges.source_url,
-    kw: ["transcript", "certificate", "improvement", "re-exam", "scrutiny", "incomplete", "fine ", "fines", "provisional", "urgent", "ট্রান্সক্রিপ্ট", "সার্টিফিকেট", "ইমপ্রুভমেন্ট", "জরিমানা", "প্রভিশনাল"],
+    keys: ["other_fees_and_charges", "document_issuing_fees"],
+    label: { en: "Document & Other Fees", bn: "ডকুমেন্ট ও অন্যান্য ফি" },
+    url: raw.document_issuing_fees.source_url,
+    kw: ["transcript", "certificate", "improvement", "re-exam", "scrutiny", "incomplete", "fine ", "fines", "provisional", "urgent", "migration", "character", "studentship", "recommendation", "backlog", "medium of instruction", "testimonial", "duplicate", "original certificate", "dia", "ট্রান্সক্রিপ্ট", "সার্টিফিকেট", "ইমপ্রুভমেন্ট", "জরিমানা", "প্রভিশনাল", "মাইগ্রেশন", "ক্যারেক্টার", "টেস্টিমোনিয়াল", "মূল সনদ", "ডুপ্লিকেট"],
   },
   payment_policy: {
     keys: ["payment_policy", "payment_policy_extra"],
@@ -110,10 +87,10 @@ export const TOPICS = {
     kw: ["scholarship", "waiver", "discount", "financial", "freedom fighter", "বৃত্তি", "স্কলারশিপ", "ওয়েভার", "ছাড়", "মওকুফ", "মুক্তিযোদ্ধা"],
   },
   academic_rules: {
-    keys: ["academic_rules"],
-    label: { en: "Academic Rules & Grading", bn: "একাডেমিক নিয়ম ও গ্রেডিং" },
+    keys: ["academic_rules", "academic_policies"],
+    label: { en: "Academic Rules & Policies", bn: "একাডেমিক নিয়ম ও নীতিমালা" },
     url: raw.academic_rules.source_url,
-    kw: ["grade", "grading", "cgpa", "attendance", "probation", "repeat", "retake", "improve", "incomplete", "exam rule", "unfair", "credit transfer", "pass mark", "গ্রেড", "উপস্থিতি", "প্রবেশন", "রিপিট", "ইমপ্রুভ", "পরীক্ষার নিয়ম", "পাস মার্ক"],
+    kw: ["grade", "grading", "cgpa", "attendance", "probation", "repeat", "retake", "improve", "incomplete", "exam rule", "unfair", "credit transfer", "pass mark", "withdraw", "withdrawal", "late registration", "double major", "section change", "promotion", "readmission", "foundation course", "english foundation", "professional training", "mock interview", "minimum credit", "গ্রেড", "উপস্থিতি", "প্রবেশন", "রিপিট", "ইমপ্রুভ", "পরীক্ষার নিয়ম", "পাস মার্ক", "উইথড্র", "লেট রেজিস্ট্রেশন", "ডাবল মেজর", "সেকশন", "প্রমোশন", "রি-অ্যাডমিশন", "ফাউন্ডেশন"],
   },
   student_services: {
     keys: ["student_services_faq", "payment_policy_extra"],
@@ -125,25 +102,37 @@ export const TOPICS = {
     keys: ["campus_rules"],
     label: { en: "Rules for Students", bn: "শিক্ষার্থীদের নিয়মাবলি" },
     url: raw.campus_rules.source_url,
-    kw: ["dress", "rule", "discipline", "offense", "offence", "smok", "id card", "punish", "suspend", "expel", "ড্রেস", "পোশাক", "নিয়ম", "শৃঙ্খলা", "শাস্তি", "আইডি কার্ড", "ধূমপান"],
+    kw: ["dress", "rule", "discipline", "offense", "offence", "smok", "id card", "punish", "suspend", "expel", "harassment", "ড্রেস", "পোশাক", "নিয়ম", "শৃঙ্খলা", "শাস্তি", "আইডি কার্ড", "ধূমপান", "যৌন হয়রানি"],
   },
   facilities: {
-    keys: ["facilities", "campus_life"],
-    label: { en: "Campus & Facilities", bn: "ক্যাম্পাস ও সুবিধা" },
-    url: raw.campus_life.source_url,
-    kw: ["campus", "facilit", "library", "lab ", "labs", "laborator", "medical", "doctor", "ambulance", "club", "forum", "sport", "debate", "robotic", "hostel", "transport", "bus ", "buses", "alumni", "career", "job", "cv", "ক্যাম্পাস", "সুবিধা", "লাইব্রেরি", "ল্যাব", "মেডিকেল", "ডাক্তার", "ক্লাব", "ফোরাম", "খেলা", "বিতর্ক", "হোস্টেল", "বাস", "যাতায়াত", "অ্যালামনাই", "ক্যারিয়ার", "চাকরি"],
+    keys: ["facilities", "campus_life", "department_labs", "campus_extras"],
+    label: { en: "Campus, Labs & Facilities", bn: "ক্যাম্পাস, ল্যাব ও সুবিধা" },
+    url: raw.department_labs.source_url,
+    kw: ["campus", "facilit", "library", "lab ", "labs", "laborator", "medical", "doctor", "ambulance", "club", "forum", "sport", "debate", "robotic", "hostel", "transport", "bus ", "buses", "alumni", "career", "job", "cv", "pccf", "cultural", "studio", "ক্যাম্পাস", "সুবিধা", "লাইব্রেরি", "ল্যাব", "মেডিকেল", "ডাক্তার", "ক্লাব", "ফোরাম", "খেলা", "বিতর্ক", "হোস্টেল", "বাস", "যাতায়াত", "অ্যালামনাই", "ক্যারিয়ার", "চাকরি", "সাংস্কৃতিক"],
+  },
+  batch_shifts: {
+    keys: ["batch_shifts"],
+    label: { en: "Day & Evening Batches", bn: "ডে ও ইভিনিং ব্যাচ" },
+    url: raw.batch_shifts.source_url,
+    kw: ["evening", "day batch", "night batch", "shift", "working student", "job holder", "সন্ধ্যাকালীন", "ইভিনিং", "ডে ব্যাচ", "শিফট", "চাকরিজীবী"],
+  },
+  convocation: {
+    keys: ["convocation_3rd"],
+    label: { en: "3rd Convocation 2027", bn: "৩য় সমাবর্তন ২০২৭" },
+    url: raw.convocation_3rd.source_url,
+    kw: ["convocation", "সমাবর্তন", "navy convention"],
   },
   about: {
-    keys: ["university", "university_profile", "history_timeline"],
+    keys: ["university", "university_profile", "history_timeline", "campus_extras"],
     label: { en: "About PCIU", bn: "পিসিআইইউ পরিচিতি" },
     url: raw.university_profile.source_url,
-    kw: ["about pciu", "history", "found", "establish", "vision", "mission", "value", "ugc", "approved", "political", "foreign", "international student", "convocation", "accredit", "baete", "ইতিহাস", "প্রতিষ্ঠা", "ভিশন", "মিশন", "পরিচিতি", "বিদেশি", "রাজনীতি", "সমাবর্তন"],
+    kw: ["about pciu", "history", "found", "establish", "vision", "mission", "value", "ugc", "approved", "political", "foreign", "international student", "accredit", "baete", "partner", "journal", "kiit", "nanchang", "panpacific", "ইতিহাস", "প্রতিষ্ঠা", "ভিশন", "মিশন", "পরিচিতি", "বিদেশি", "রাজনীতি", "পার্টনার", "জার্নাল"],
   },
   leadership: {
-    keys: ["leadership"],
-    label: { en: "Leadership", bn: "নেতৃত্ব" },
+    keys: ["leadership", "university_officials"],
+    label: { en: "Leadership & Officials", bn: "নেতৃত্ব ও কর্মকর্তাবৃন্দ" },
     url: raw.leadership.source_url,
-    kw: ["vice chancellor", "vc", "dean", "chairman", "chairmen", "head of department", "trustee", "registrar", "founder", "ভিসি", "উপাচার্য", "ভাইস চ্যান্সেলর", "ডিন", "চেয়ারম্যান", "বিভাগীয় প্রধান", "প্রতিষ্ঠাতা"],
+    kw: ["vice chancellor", "vc", "dean", "chairman", "chairmen", "head of department", "trustee", "registrar", "treasurer", "controller", "director", "librarian", "in-charge", "syndicate", "founder", "ভিসি", "উপাচার্য", "ভাইস চ্যান্সেলর", "ডিন", "চেয়ারম্যান", "বিভাগীয় প্রধান", "প্রতিষ্ঠাতা", "রেজিস্ট্রার", "ট্রেজারার", "পরীক্ষা নিয়ন্ত্রক", "সিন্ডিকেট"],
   },
   departments: {
     keys: ["departments", "faculties_and_departments"],
@@ -333,36 +322,18 @@ export function retrieveContext(question: string, recent: string[] = []): Retrie
 
 /* ---------------- Eligibility checker (rule-based, no AI) ---------------- */
 
-export type Background = "science" | "commerce" | "arts" | "diploma";
-
-export interface EligibilityResult {
-  status: "eligible" | "not_eligible" | "unknown";
-  needsScienceConfirm: boolean;
-  combined: number;
-  directAdmission: boolean;
-  directThreshold: number;
-}
-
 export function checkEligibility(programId: string, ssc: number, hsc: number, bg: Background): EligibilityResult {
-  const rule = eligibility[programId];
-  const combined = Math.round((ssc + hsc) * 100) / 100;
-  const directThreshold =
-    programId === "llb"
-      ? raw.admission_procedure.direct_admission.min_combined_gpa_llb
-      : raw.admission_procedure.direct_admission.min_combined_gpa;
-
-  if (!rule || rule.min_ssc_gpa == null || rule.min_hsc_gpa == null || rule.confidence === "medium") {
-    return { status: "unknown", needsScienceConfirm: false, combined, directAdmission: false, directThreshold };
-  }
-  const meets = ssc >= rule.min_ssc_gpa && hsc >= rule.min_hsc_gpa;
-  const needsScience = /science background/i.test(rule.published_text ?? "");
-  return {
-    status: meets ? "eligible" : "not_eligible",
-    needsScienceConfirm: meets && needsScience && bg !== "science",
-    combined,
-    directAdmission: meets && combined >= directThreshold,
-    directThreshold,
-  };
+  return evaluateEligibility(
+    programId,
+    eligibility[programId],
+    {
+      default: raw.admission_procedure.direct_admission.min_combined_gpa,
+      llb: raw.admission_procedure.direct_admission.min_combined_gpa_llb,
+    },
+    ssc,
+    hsc,
+    bg
+  );
 }
 
 /* ---------------- Comparable programs (bachelor's + master's) for calculators ---------------- */
@@ -418,3 +389,131 @@ export const comparablePrograms: ComparableProgram[] = [
     }))
   ),
 ];
+
+/* ---------------- Minimal Server->Client Prop Builders (keeps 190KB JSON server-only) ---------------- */
+
+export interface FooterData {
+  website: string;
+  onlinePortal: string;
+  cityCampus: string;
+  permanentCampus: string;
+  phones: string[];
+  mobiles: string[];
+}
+
+export function getFooterData(): FooterData {
+  return {
+    website: raw.university.website,
+    onlinePortal: raw.university.online_admission_portal,
+    cityCampus: raw.contact.city_campus_address,
+    permanentCampus: raw.contact.permanent_campus_address,
+    phones: raw.contact.phones,
+    mobiles: raw.contact.mobiles,
+  };
+}
+
+export interface TopicMetaEntry {
+  label: { en: string; bn: string };
+  url: string;
+}
+
+export function getChatMeta() {
+  const topicMeta = Object.fromEntries(
+    (Object.keys(TOPICS) as Topic[]).map((k) => [k, { label: TOPICS[k].label, url: TOPICS[k].url }])
+  ) as Record<string, TopicMetaEntry>;
+  return { verified: VERIFIED, topicMeta };
+}
+
+export function getLandingData() {
+  return {
+    directDeadline: raw.admission_dates.bachelors.direct_admission_last_date,
+    onlinePortal: raw.university.online_admission_portal,
+    verified: VERIFIED,
+    bachelorCount: programs.length,
+    masterCount: raw.departments.masters_programs.length,
+    cseCredits: fees.cse.total_credits,
+    csePerCredit: fees.cse.tuition_per_credit,
+    cseTotal: fees.cse.total_fee_hsc,
+  };
+}
+
+export function getToolsData() {
+  return {
+    programs: programs.map(({ id, name, name_bn, level }) => ({ id, name, name_bn, level, keywords: [] as string[] })),
+    fees,
+    eligibility,
+    directThresholds: {
+      default: raw.admission_procedure.direct_admission.min_combined_gpa,
+      llb: raw.admission_procedure.direct_admission.min_combined_gpa_llb,
+    } satisfies DirectThresholds,
+    admissionFee: raw.tuition_fees.admission_fee,
+    formPrice: raw.tuition_fees.admission_form_price,
+    mastersAdmissionFee: raw.masters_programs_and_fees.admission_fee,
+    mastersFeeNotPublished: raw.masters_programs_and_fees.fee_not_published,
+    comparablePrograms,
+    steps: raw.admission_procedure.steps,
+  };
+}
+
+export function getGuideData() {
+  return {
+    demoData: raw.demo_data,
+    verified: VERIFIED,
+    onlinePortal: raw.university.online_admission_portal,
+    contactSourceUrl: raw.contact.source_url,
+    links: {
+      admission_test: raw.useful_links.admission_test,
+      payment_policy: raw.useful_links.payment_policy,
+    },
+    programs: programs.map(({ id, name, name_bn, level }) => ({ id, name, name_bn, level, keywords: [] as string[] })),
+    fees,
+    eligibility,
+    oALevel: raw.eligibility.o_a_level,
+    specialProvision: raw.eligibility.special_provision,
+    admissionFee: raw.tuition_fees.admission_fee,
+    formPrice: raw.tuition_fees.admission_form_price,
+    bbaCreditsConflict: raw.tuition_fees.by_program.bba.credits_conflict_note,
+    steps: raw.admission_procedure.steps,
+    dates: raw.admission_dates,
+    docs: {
+      bachelors: raw.required_documents.bachelors,
+      note: raw.required_documents.note,
+    },
+    pay: raw.payment_policy,
+    payExtra: raw.payment_policy_extra,
+    masters,
+    mastersFeeNote: raw.masters_programs_and_fees.fee_note,
+    mastersFeeNotPublished: raw.masters_programs_and_fees.fee_not_published,
+    admissionExtra: raw.admission_extra,
+    academicRules: raw.academic_rules,
+    otherFees: raw.other_fees_and_charges.items,
+    studentServicesCheckResult: raw.student_services_faq.check_result,
+    scholarships: raw.scholarships.items,
+    scholarshipNote: raw.scholarship_extra.note,
+    dataConflicts: raw.data_conflicts,
+    facilities: {
+      library: raw.facilities.library,
+      medical_center: {
+        location: raw.facilities.medical_center.location,
+        services: raw.facilities.medical_center.services,
+        emergency_phones: raw.facilities.medical_center.emergency_phones,
+        urgent_care_24h: raw.facilities.medical_center.urgent_care_24h,
+      },
+      forums_and_clubs: raw.facilities.forums_and_clubs,
+    },
+    campusPolicies: raw.university_profile.campus_policies,
+    leadership: {
+      vice_chancellor: raw.leadership.vice_chancellor,
+      deans: raw.leadership.deans,
+    },
+    faculties: raw.faculties_and_departments.faculties.map((f) => ({
+      name: f.name,
+      note: "note" in f ? f.note : undefined,
+      departments: f.departments.map((d) => ({ name: d.name, programs: d.programs })),
+    })),
+  };
+}
+
+export type GuideData = ReturnType<typeof getGuideData>;
+export type ToolsData = ReturnType<typeof getToolsData>;
+export type LandingData = ReturnType<typeof getLandingData>;

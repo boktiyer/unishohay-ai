@@ -80,7 +80,7 @@ export default function Navbar() {
           <InstallApp />
           <LangToggle />
           <ThemeToggle />
-          <button className="grid h-9 w-9 place-items-center rounded-xl md:hidden" onClick={() => setOpen(!open)} aria-label={t("menu")}>
+          <button className="grid h-9 w-9 place-items-center rounded-xl md:hidden" onClick={() => setOpen(!open)} aria-label={t("menu")} aria-expanded={open}>
             {open ? <X size={20} /> : <Menu size={20} />}
           </button>
         </div>

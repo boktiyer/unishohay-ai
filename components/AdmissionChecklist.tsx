@@ -3,14 +3,13 @@
 import clsx from "clsx";
 import { Check, ClipboardCheck, RotateCcw } from "lucide-react";
 import { useEffect, useState } from "react";
-import { admission, toLangDigits } from "@/lib/admission-data";
+import { toLangDigits } from "@/lib/format";
 import { Card } from "./PageShell";
 import { useLang } from "./Providers";
 
 const KEY = "unishohay-checklist";
-const steps = admission.admission_procedure.steps;
 
-export default function AdmissionChecklist() {
+export default function AdmissionChecklist({ steps }: { steps: { en: string; bn: string }[] }) {
   const { t, lang } = useLang();
   const [done, setDone] = useState<boolean[]>(() => steps.map(() => false));
 
@@ -22,7 +21,7 @@ export default function AdmissionChecklist() {
     } catch {
       /* ignore */
     }
-  }, []);
+  }, [steps.length]);
 
   const update = (next: boolean[]) => {
     setDone(next);
@@ -37,11 +36,18 @@ export default function AdmissionChecklist() {
       <div className="mb-5">
         <div className="mb-2 flex justify-between text-sm">
           <span className="font-semibold">{toLangDigits(pct, lang)}% {t("progress")}</span>
-          <button onClick={() => update(steps.map(() => false))} className="inline-flex items-center gap-1 text-slate-500 hover:text-brand">
+          <button onClick={() => update(steps.map(() => false))} className="inline-flex items-center gap-1 text-slate-600 hover:text-brand dark:text-slate-400">
             <RotateCcw size={14} /> {t("reset")}
           </button>
         </div>
-        <div className="h-2.5 overflow-hidden rounded-full bg-slate-200 dark:bg-white/10">
+        <div
+          className="h-2.5 overflow-hidden rounded-full bg-slate-200 dark:bg-white/10"
+          role="progressbar"
+          aria-valuenow={pct}
+          aria-valuemin={0}
+          aria-valuemax={100}
+          aria-label={t("checklist")}
+        >
           <div className="bg-brand-gradient h-full rounded-full transition-all duration-500" style={{ width: `${pct}%` }} />
         </div>
       </div>
@@ -59,7 +65,7 @@ export default function AdmissionChecklist() {
               <span className={clsx("mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-md border", done[i] ? "bg-brand-gradient border-transparent text-white" : "border-slate-300 dark:border-white/20")}>
                 {done[i] && <Check size={13} strokeWidth={3} />}
               </span>
-              <span className={clsx(done[i] && "text-slate-400 line-through")}>{lang === "bn" ? s.bn : s.en}</span>
+              <span className={clsx(done[i] && "text-slate-500 line-through dark:text-slate-400")}>{lang === "bn" ? s.bn : s.en}</span>
             </button>
           </li>
         ))}

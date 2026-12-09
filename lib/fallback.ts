@@ -3,7 +3,7 @@
  * Used when Gemini is overloaded, out of quota or too slow, so the student always gets an answer.
  * Only copies values from the dataset; never calculates or guesses.
  */
-import { admission, bdt, contact, eligibility, facultyDepts, facultyDeptKeys, fees, links, programs, retrieveContext, toLangDigits, type Topic } from "./admission-data";
+import { admission, bdt, contact, eligibility, facultyDepts, facultyDeptKeys, fees, findPrograms, links, programs, retrieveContext, toLangDigits, type Topic } from "./admission-data";
 import { masterLines, wantedMasters } from "./answer";
 import type { Lang } from "@/types";
 import { detectSmallTalk, ONLY_PCIU, smallTalkReply } from "./small-talk";
@@ -61,10 +61,18 @@ export function fallbackAnswer(question: string, recent: string[], lang: Lang) {
   const st = detectSmallTalk(question);
   if (st) return { topics: (st === "opinion" ? ["about"] : []) as Topic[], confirm: false, sourced: st === "opinion", text: smallTalkReply(st, lang, question) };
 
-  // A close official FAQ match is the best quick answer.
+  // A close official FAQ match is the best quick answer — unless it drops a specific program or adds an unasked diploma filter.
   const top = r.faqMatches[0];
   if (top && top.score >= 0.6) {
-    return { ...base, topics: ["faqs"] as Topic[], sourced: true, text: lang === "bn" ? top.item.a_bn : top.item.a_en };
+    const qLower = question.toLowerCase();
+    const faqText = `${top.item.q_en} ${top.item.q_bn}`.toLowerCase();
+    const faqHasDiploma = /diploma|ডিপ্লোমা/.test(faqText);
+    const qHasDiploma = /diploma|ডিপ্লোমা/.test(qLower);
+    const faqProgs = findPrograms(faqText);
+    const programMismatch = r.programIds.length > 0 && !r.programIds.some((id) => faqProgs.includes(id));
+    if (!programMismatch && !(faqHasDiploma && !qHasDiploma)) {
+      return { ...base, topics: ["faqs"] as Topic[], sourced: true, text: lang === "bn" ? top.item.a_bn : top.item.a_en };
+    }
   }
   if (!r.sourced) {
     return { ...base, sourced: false, confirm: false, text: ONLY_PCIU[lang] };
@@ -133,9 +141,20 @@ export function fallbackAnswer(question: string, recent: string[], lang: Lang) {
       case "masters":
         out.push(`### ${t.masters}`, ...wantedMasters(q).flatMap((p) => masterLines(p, lang)));
         break;
-      case "other_fees":
-        out.push(`### ${t.other}`, ...admission.other_fees_and_charges.items.map((i) => `- ${i.name}: **${i.amount == null ? i.note ?? t.na : money(i.amount)}**${i.amount != null && i.note ? ` (${i.note})` : ""}`));
+      case "other_fees": {
+        const dia = admission.document_issuing_fees;
+        const asksDia = asks(/migration|character|studentship|recommendation|backlog|medium of instruction|testimonial|duplicate|original certificate|dia|certificate|transcript|মাইগ্রেশন|ক্যারেক্টার|টেস্টিমোনিয়াল|সার্টিফিকেট|ট্রান্সক্রিপ্ট|মূল সনদ|ডুপ্লিকেট/);
+        if (asksDia) {
+          out.push(
+            `### ${TOPIC_TITLE(lang, "Document Issuing Fees (DIA)", "ডকুমেন্ট ইস্যু ফি (DIA)")}`,
+            `- ${dia.procedure}`,
+            ...dia.items.map((it) => `- **${it.name}**: ${money(it.normal_bdt)} (${dia.delivery_normal}) / ${money(it.urgent_bdt)} (${dia.delivery_urgent})`)
+          );
+        } else {
+          out.push(`### ${t.other}`, ...admission.other_fees_and_charges.items.map((i) => `- ${i.name}: **${i.amount == null ? i.note ?? t.na : money(i.amount)}**${i.amount != null && i.note ? ` (${i.note})` : ""}`));
+        }
         break;
+      }
       case "payment_policy": {
         const pc = admission.payment_policy.payment_channels;
         out.push(
@@ -154,7 +173,23 @@ export function fallbackAnswer(question: string, recent: string[], lang: Lang) {
         break;
       case "academic_rules": {
         const a = admission.academic_rules;
-        out.push(`### ${t.rules}`, `- ${a.grading_scale.map((g) => `${g.letter} ${g.grade_point.toFixed(2)} (${g.marks})`).join("; ")}`, `- ${a.class_attendance_rule}`, `- ${a.academic_probation}`, `- ${a.improvement_policy}`);
+        const ap = admission.academic_policies;
+        out.push(`### ${t.rules}`);
+        if (asks(/withdraw|late registration|double major|section|promotion|readmission|foundation|placement|professional training|mock interview|minimum credit|উইথড্র|লেট রেজিস্ট্রেশন|ডাবল মেজর|সেকশন|প্রমোশন|রি-অ্যাডমিশন|ফাউন্ডেশন/)) {
+          out.push(
+            `- **English Foundation Course**: ${ap.english_foundation_course}`,
+            `- **Late registration**: ${ap.late_registration}`,
+            `- **Course withdrawal**: ${ap.course_withdrawal}`,
+            `- **Minimum credit load**: ${ap.min_credit_load}`,
+            `- **Double major**: ${ap.double_major}`,
+            `- **Section change**: ${ap.section_change}`,
+            `- **Promotion rules**: ${ap.promotion_rules.join(" ")}`,
+            `- **Readmission**: ${ap.readmission}`,
+            `- **Professional training**: ${ap.professional_training}`
+          );
+        } else {
+          out.push(`- ${a.grading_scale.map((g) => `${g.letter} ${g.grade_point.toFixed(2)} (${g.marks})`).join("; ")}`, `- ${a.class_attendance_rule}`, `- ${a.academic_probation}`, `- ${a.improvement_policy}`, `- **Late registration**: ${ap.late_registration}`, `- **Course withdrawal**: ${ap.course_withdrawal}`);
+        }
         break;
       }
       case "student_services": {
@@ -167,19 +202,67 @@ export function fallbackAnswer(question: string, recent: string[], lang: Lang) {
         break;
       case "facilities": {
         const f = admission.facilities;
-        out.push(
-          `### ${t.campus}`,
-          `- **${f.library.name}**: ${f.library.hours}. ${f.library.borrowing}`,
-          `- **Medical center**: ${f.medical_center.location}; emergency ${f.medical_center.emergency_phones.join(", ")}; 24h ${f.medical_center.urgent_care_24h.mobile}`,
-          `- Forums & clubs: ${f.forums_and_clubs.join(", ")}`,
-          `- Hostel / transport: ${t.na}`
-        );
+        const labsByDept = admission.department_labs.by_department as Record<string, { department: string; labs: string[] }>;
+        out.push(`### ${t.campus}`);
+        if (asks(/lab|ল্যাব|studio/)) {
+          const matchedKeys = r.programIds.filter((id) => id in labsByDept);
+          const keysToShow = matchedKeys.length ? matchedKeys : Object.keys(labsByDept);
+          for (const k of keysToShow) {
+            const dl = labsByDept[k];
+            out.push(`- **${dl.department}**: ${dl.labs.join(", ")}`);
+          }
+        } else {
+          out.push(
+            `- **${f.library.name}**: ${f.library.hours}. ${f.library.borrowing}`,
+            `- **Medical center**: ${f.medical_center.location}; emergency ${f.medical_center.emergency_phones.join(", ")}; 24h ${f.medical_center.urgent_care_24h.mobile}`,
+            `- **Forums & clubs**: ${f.forums_and_clubs.join(", ")}`,
+            `- **Cultural Forum (PCCF)**: ${admission.campus_extras.cultural_forum_pccf}`,
+            `- **Labs**: CSE (4), Civil (10), EEE (9), Textile (7), Fashion Design (5), Journalism (2), Natural Science (2).`,
+            `- Hostel / transport: ${t.na}`
+          );
+        }
         if (asks(/hostel|transport|bus|হোস্টেল|বাস|যাতায়াত/)) out.push(`- ${officeReferral(lang)}`);
+        break;
+      }
+      case "batch_shifts": {
+        const bs = admission.batch_shifts;
+        out.push(
+          `### ${TOPIC_TITLE(lang, "Day & Evening Batches", "ডে ও ইভিনিং ব্যাচ")}`,
+          `- **${TOPIC_TITLE(lang, "Day Batch", "ডে ব্যাচ")}**: ${bs.day_batch_programs.join(", ")}`,
+          `- **${TOPIC_TITLE(lang, "Evening Batch", "ইভিনিং (সন্ধ্যাকালীন) ব্যাচ")}**: ${bs.evening_batch_programs.join(", ")}`,
+          `- ${bs.note}`
+        );
+        break;
+      }
+      case "convocation": {
+        const c = admission.convocation_3rd;
+        out.push(
+          `### ${c.title}`,
+          `- **${TOPIC_TITLE(lang, "Date", "তারিখ")}**: ${c.date}`,
+          `- **${TOPIC_TITLE(lang, "Venue", "ভেন্যু")}**: ${c.venue}`,
+          `- **${TOPIC_TITLE(lang, "Eligibility", "যোগ্যতা")}**: ${c.eligible_sessions}`,
+          `- **${TOPIC_TITLE(lang, "Registration", "রেজিস্ট্রেশন")}**: ${c.registration_schedule}`,
+          `- **${TOPIC_TITLE(lang, "Fee", "ফি")}**: ${money(c.fee_first_degree_bdt)} (1st degree), ${money(c.fee_second_degree_bdt)} (2nd degree)`,
+          `- **${TOPIC_TITLE(lang, "Payment", "পেমেন্ট")}**: ${c.payment_methods}`,
+          `- **${TOPIC_TITLE(lang, "Portal", "পোর্টাল")}**: ${c.registration_portal}`
+        );
         break;
       }
       case "leadership": {
         const l = admission.leadership;
-        out.push(`### ${t.lead}`, `- ${l.vice_chancellor.title}: **${l.vice_chancellor.name}**`, ...l.deans.map((x) => `- Dean, ${x.faculty}: ${x.name}`), ...facultyDepts.flatMap(([, dep]) => dep.teachers.filter((x) => x.designation === "Chairman").map((x) => `- Chairman, ${dep.department_name}: ${x.name}`)));
+        const off = admission.university_officials;
+        out.push(
+          `### ${t.lead}`,
+          `- ${l.vice_chancellor.title}: **${l.vice_chancellor.name}**`,
+          `- Treasurer: **${off.treasurer}**`,
+          `- Registrar: **${off.registrar}**`,
+          `- Controller of Examinations: **${off.controller_of_examinations}**`,
+          `- Director, Finance: **${off.director_finance}**`,
+          `- Admission Office In-Charge: **${off.admission_office.in_charge}**`,
+          `- Deputy Librarian: **${off.deputy_librarian}**`,
+          ...l.deans.map((x) => `- Dean, ${x.faculty}: ${x.name}`),
+          ...facultyDepts.flatMap(([, dep]) => dep.teachers.filter((x) => x.designation === "Chairman").map((x) => `- Chairman, ${dep.department_name}: ${x.name}`))
+        );
         break;
       }
       case "departments":
@@ -191,7 +274,16 @@ export function fallbackAnswer(question: string, recent: string[], lang: Lang) {
         break;
       case "about": {
         const u = admission.university_profile;
-        out.push(`### ${t.uni}`, `- ${u.type}, ${u.location}. Founded ${u.founded} by ${u.founder}.`, `- ${u.vision}`, `- ${u.campus_policies.join(", ")}`);
+        const ex = admission.campus_extras;
+        out.push(
+          `### ${t.uni}`,
+          `- ${u.type}, ${u.location}. Founded ${u.founded} by ${u.founder}.`,
+          `- ${u.vision}`,
+          `- ${u.campus_policies.join(", ")}`,
+          `- **International partner universities**: ${ex.partner_universities.join("; ")}`,
+          `- **Research Journal**: ${ex.pciu_journal}`,
+          `- **Safety**: ${ex.sexual_harassment_prevention_committee}`
+        );
         break;
       }
       case "contact":

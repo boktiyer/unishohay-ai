@@ -2,17 +2,18 @@
 
 import clsx from "clsx";
 import {
-  ArrowRight, BookOpen, Calculator, CalendarCheck, ChevronDown, Clock, Database, GraduationCap,
+  ArrowRight, ArrowUpRight, BookOpen, Calculator, CalendarCheck, ChevronDown, Clock, Database, GraduationCap,
   Languages, MessageSquare, Search, ShieldCheck, Sparkles, Wallet,
 } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
-import { allFaqs, formatDate, toLangDigits, VERIFIED } from "@/lib/admission-data";
-import Countdown from "./Countdown";
+import type { LandingData } from "@/lib/admission-data";
+import { bdt, formatDate, toLangDigits } from "@/lib/format";
 import type { DictKey } from "@/lib/i18n";
+import { SUGGESTED_QUESTIONS } from "@/lib/suggested-questions";
+import Countdown from "./Countdown";
 import { LogoMark } from "./Logo";
 import { useLang } from "./Providers";
-
 
 export function GlowBg() {
   return (
@@ -25,46 +26,54 @@ export function SectionTitle({ title, sub }: { title: string; sub?: string }) {
   return (
     <div className="mx-auto mb-12 max-w-2xl text-center">
       <h2 className="text-3xl font-extrabold tracking-tight sm:text-4xl">{title}</h2>
-      {sub && <p className="mt-3 text-slate-500 dark:text-slate-400">{sub}</p>}
+      {sub && <p className="mt-3 text-slate-600 dark:text-slate-400">{sub}</p>}
     </div>
   );
 }
 
-function ChatMockup() {
+function ChatMockup({ credits, perCredit, total }: { credits: number; perCredit: number; total: number }) {
   const { lang } = useLang();
   const q = lang === "bn" ? "সিএসই পড়তে মোট খরচ কত?" : "What is the total fee for CSE?";
-  const a =
-    lang === "bn"
-      ? "সিএসই প্রোগ্রামে মোট ১৫৬ ক্রেডিট, প্রতি ক্রেডিট ২,৩০০ টাকা। মোট ফি **৩,৭৬,৮০০ টাকা** (এইচএসসি) — ভর্তি ফি সহ।"
-      : "CSE has 156 credits at BDT 2,300 per credit. Total fee is **BDT 3,76,800** (HSC background), including the admission fee.";
-  const [before, bold, after] = a.split("**");
+  const totalStr = bdt(total, lang);
+  const perStr = bdt(perCredit, lang);
+  const crStr = toLangDigits(credits, lang);
   return (
-    <div
-      style={{ animationDelay: "200ms" }}
-      className="anim-up glass w-full max-w-md rounded-3xl p-5"
-    >
+    <div style={{ animationDelay: "200ms" }} className="anim-up glass w-full max-w-md rounded-3xl p-5">
       <div className="mb-4 flex items-center gap-2 border-b border-slate-200/70 pb-3 dark:border-white/10">
         <LogoMark size={36} />
         <div className="text-sm font-semibold">UnishohayAI</div>
-        <span className="ml-auto flex items-center gap-1 text-xs text-emerald-500"><span className="h-2 w-2 rounded-full bg-emerald-500" /> Online</span>
+        <span className="ml-auto flex items-center gap-1 text-xs font-medium text-emerald-700 dark:text-emerald-400">
+          <span className="h-2 w-2 rounded-full bg-emerald-500" /> Online
+        </span>
       </div>
       <div className="space-y-3 text-sm">
         <div className="bg-brand-gradient ml-auto w-fit max-w-[85%] rounded-2xl rounded-br-md px-4 py-2.5 text-white">{q}</div>
         <div className="w-fit max-w-[90%] rounded-2xl rounded-bl-md bg-white px-4 py-2.5 shadow-sm dark:bg-white/10">
-          {before}<strong>{bold}</strong>{after}
+          {lang === "bn" ? (
+            <>সিএসই প্রোগ্রামে মোট {crStr} ক্রেডিট, প্রতি ক্রেডিট {perStr}। মোট ফি <strong>{totalStr}</strong> (এইচএসসি) — ভর্তি ফি সহ।</>
+          ) : (
+            <>CSE has {crStr} credits at {perStr} per credit. Total fee is <strong>{totalStr}</strong> (HSC background), including the admission fee.</>
+          )}
         </div>
-        <div className="flex items-center gap-1.5 text-xs text-brand dark:text-brand-violet"><Database size={13} /> {lang === "bn" ? "সূত্র: অফিসিয়াল ভর্তি ডেটা" : "Source: Official Admission Data"}</div>
+        <div className="flex items-center gap-1.5 text-xs text-brand dark:text-brand-violet">
+          <Database size={13} /> {lang === "bn" ? "সূত্র: অফিসিয়াল ভর্তি ডেটা" : "Source: Official Admission Data"}
+        </div>
       </div>
     </div>
   );
 }
 
-export default function Landing() {
+const HERO_CHIP_IDS = ["cse-fee", "deadline", "scholarships", "direct-admission"] as const;
+
+export default function Landing({ data }: { data: LandingData }) {
   const { t, lang } = useLang();
   const [openFaq, setOpenFaq] = useState<number | null>(0);
 
   const stats: [typeof Clock, string, DictKey][] = [
-    [Clock, "24/7", "stat_1"], [Languages, toLangDigits(2, lang), "stat_2"], [GraduationCap, toLangDigits("9 + 10", lang), "stat_3"], [CalendarCheck, formatDate(VERIFIED, lang), "stat_4"],
+    [Clock, "24/7", "stat_1"],
+    [Languages, toLangDigits(2, lang), "stat_2"],
+    [GraduationCap, toLangDigits(`${data.bachelorCount} + ${data.masterCount}`, lang), "stat_3"],
+    [CalendarCheck, formatDate(data.verified, lang), "stat_4"],
   ];
   const features: [typeof Clock, DictKey, DictKey][] = [
     [GraduationCap, "f1_t", "f1_d"], [Wallet, "f2_t", "f2_d"], [BookOpen, "f3_t", "f3_d"],
@@ -74,9 +83,12 @@ export default function Landing() {
     [MessageSquare, "h1_t", "h1_d"], [Search, "h2_t", "h2_d"], [Sparkles, "h3_t", "h3_d"],
   ];
 
+  const heroChips = HERO_CHIP_IDS.map((id) => SUGGESTED_QUESTIONS.find((q) => q.id === id)!);
+  const homeFaqs = SUGGESTED_QUESTIONS.slice(0, 12);
+
   return (
     <main>
-      <Countdown />
+      <Countdown deadlineIso={data.directDeadline} onlinePortal={data.onlinePortal} />
 
       {/* Hero */}
       <section className="relative isolate">
@@ -94,8 +106,22 @@ export default function Landing() {
               <Link href="/chat" className="btn-primary px-6 py-3">{t("start_chat")} <ArrowRight size={18} /></Link>
               <Link href="/admission-guide" className="btn-ghost px-6 py-3">{t("view_guide")}</Link>
             </div>
+            {/* Instant question chips -> launch /chat directly */}
+            <div style={{ animationDelay: "220ms" }} className="anim-up mt-5 flex flex-wrap gap-2">
+              {heroChips.map((chip) => (
+                <Link
+                  key={chip.id}
+                  href={`/chat?q=${encodeURIComponent(chip[lang])}`}
+                  className="inline-flex items-center gap-1 rounded-full border border-slate-200 bg-white/85 px-3 py-1.5 text-xs font-medium text-slate-700 transition hover:border-brand-violet/50 hover:text-brand dark:border-white/10 dark:bg-white/5 dark:text-slate-200"
+                >
+                  {lang === "bn" ? chip.shortBn : chip.shortEn} <ArrowUpRight size={13} className="text-brand dark:text-brand-violet" />
+                </Link>
+              ))}
+            </div>
           </div>
-          <div className="flex justify-center lg:justify-end"><ChatMockup /></div>
+          <div className="flex justify-center lg:justify-end">
+            <ChatMockup credits={data.cseCredits} perCredit={data.csePerCredit} total={data.cseTotal} />
+          </div>
         </div>
       </section>
 
@@ -107,12 +133,14 @@ export default function Landing() {
               <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-brand/10 text-brand dark:text-brand-violet"><Icon size={20} /></span>
               <div>
                 <div className="text-xl font-extrabold">{value}</div>
-                <div className="text-sm text-slate-500 dark:text-slate-400">{t(key)}</div>
+                <div className="text-sm text-slate-600 dark:text-slate-400">{t(key)}</div>
               </div>
             </div>
           ))}
         </div>
-        <p className="mt-3 text-center text-xs text-slate-500 dark:text-slate-400">{t("data_note")}</p>
+        <p className="mt-3 text-center text-xs text-slate-600 dark:text-slate-400">
+          {t("unofficial_badge")} · {t("data_note")}
+        </p>
       </section>
 
       {/* Features */}
@@ -123,7 +151,7 @@ export default function Landing() {
             <div key={title} className="glass group rounded-2xl p-6 transition hover:-translate-y-1">
               <span className="bg-brand-gradient grid h-12 w-12 place-items-center rounded-xl text-white shadow-lg shadow-brand/25"><Icon size={22} /></span>
               <h3 className="mt-5 text-lg font-bold">{t(title)}</h3>
-              <p className="mt-2 text-sm text-slate-500 dark:text-slate-400">{t(desc)}</p>
+              <p className="mt-2 text-sm text-slate-600 dark:text-slate-400">{t(desc)}</p>
             </div>
           ))}
         </div>
@@ -136,27 +164,41 @@ export default function Landing() {
           {steps.map(([Icon, title, desc], i) => (
             <div key={title} className="relative text-center">
               <div className="mx-auto grid h-16 w-16 place-items-center rounded-2xl bg-brand/10 text-brand dark:text-brand-violet"><Icon size={26} /></div>
-              <div className="mt-2 text-xs font-bold tracking-widest text-brand-violet">0{i + 1}</div>
+              <div className="mt-2 text-xs font-bold tracking-widest text-brand dark:text-brand-violet">0{i + 1}</div>
               <h3 className="mt-1 text-lg font-bold">{t(title)}</h3>
-              <p className="mx-auto mt-2 max-w-xs text-sm text-slate-500 dark:text-slate-400">{t(desc)}</p>
+              <p className="mx-auto mt-2 max-w-xs text-sm text-slate-600 dark:text-slate-400">{t(desc)}</p>
             </div>
           ))}
         </div>
       </section>
 
-      {/* FAQ */}
+      {/* FAQ (shared verified questions, answers kept in SSR DOM for SEO + 1-click Chat link) */}
       <section className="mx-auto max-w-3xl px-4 pb-24 sm:px-6">
         <SectionTitle title={t("faq_title")} />
         <div className="space-y-3">
-          {allFaqs.slice(0, 12).map((f, i) => {
+          {homeFaqs.map((f, i) => {
             const open = openFaq === i;
+            const qText = f[lang];
+            const aText = lang === "bn" ? f.answerBn : f.answerEn;
             return (
-              <div key={i} className="glass overflow-hidden rounded-2xl">
-                <button onClick={() => setOpenFaq(open ? null : i)} className="flex w-full items-center justify-between gap-4 px-5 py-4 text-left font-semibold" aria-expanded={open}>
-                  {lang === "bn" ? f.q_bn : f.q_en}
+              <div key={f.id} className="glass overflow-hidden rounded-2xl">
+                <button
+                  onClick={() => setOpenFaq(open ? null : i)}
+                  className="flex w-full items-center justify-between gap-4 px-5 py-4 text-left font-semibold"
+                  aria-expanded={open}
+                >
+                  <span>{qText}</span>
                   <ChevronDown size={18} className={clsx("shrink-0 transition", open && "rotate-180")} />
                 </button>
-                {open && <p className="px-5 pb-4 text-slate-600 dark:text-slate-300">{lang === "bn" ? f.a_bn : f.a_en}</p>}
+                <div className={clsx("px-5 pb-4", !open && "hidden")}>
+                  <p className="text-slate-600 dark:text-slate-300">{aText}</p>
+                  <Link
+                    href={`/chat?q=${encodeURIComponent(qText)}`}
+                    className="mt-3 inline-flex items-center gap-1 text-xs font-semibold text-brand hover:underline dark:text-brand-violet"
+                  >
+                    {t("ask_in_chat")} <ArrowUpRight size={14} />
+                  </Link>
+                </div>
               </div>
             );
           })}

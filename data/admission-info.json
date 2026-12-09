@@ -2177,7 +2177,10 @@
     "LL.M. (Prel. & Final) eligibility wording differs between sources.",
     "Vice Chancellor: the VC office page names Prof. Dr. Mohammad Tayub Chowdhury; the history page (ends mid-2024) says Prof. Dr. Md. Nural Anwar became VC in Nov 2021. Use the VC office page.",
     "Fashion Design eligibility: the program page says GPA 2.50 in both with science background, but the Admission Requirement page does not list Fashion Design. Confirm with the Admission Office.",
-    "LL.B. direct admission GPA: 8.00 (confirmed by the site owner on 2026-11-29). An earlier check of the Direct Admission page read one 7.00 threshold for all programs."
+    "LL.B. direct admission GPA: 8.00 (confirmed by the site owner on 2026-11-29). An earlier check of the Direct Admission page read one 7.00 threshold for all programs.",
+    "Document urgent delivery: Examination Policy page says urgent transcript/certificate is ready on the 4th day, while the Document Issuing Application (DIA) page lists 3 working days (double fee).",
+    "Semester vs Trimester: Academic Policies page describes a 2-semester system (Spring Jan-Jun, Fall Jul-Dec) and Academic Calendar 2026 provides both Semester (Spring & Fall) and Trimester (Spring & Summer) calendars, while admission pages use trimester.",
+    "Founding Chairman vs Founder: The Office of the Founding Chairman page lists Mr. Zahir Ahammed as Founding Chairman, while the History and Library pages name Mr. AKM Enamul Hoque Shameem as Founder."
   ],
   "not_found": [
     "Contact email addresses",
@@ -4031,5 +4034,145 @@
         ]
       }
     }
+  },
+  "academic_policies": {
+    "source_url": "https://www.portcity.edu.bd/HomePage/SubPageDetailsPara/26/Page/academic-academic-policies",
+    "last_verified": "2026-12-09",
+    "term_system_note": "The Academic Policies page describes a 2-semester academic year (Spring: January-June, Fall: July-December), and the 2026 Academic Calendar publishes both Semester (Spring & Fall 2026) and Trimester (Spring & Summer 2026) calendars. Confirm which system applies to your intake with the Admission Office.",
+    "min_cgpa_graduation": 2.5,
+    "passing_course_gp": 2.0,
+    "english_foundation_course": "Students who score 50% or below in the English section of the Admission Test must take a mandatory 3-credit Foundation Course in English.",
+    "late_registration": "In extreme cases, late registration may be allowed up to 7 days after the last date of registration with a late fee of Tk. 500.",
+    "course_add": "To add courses, submit a supplementary registration form within 7 days of classes starting.",
+    "course_withdrawal": "Withdraw without fee within 7 days of term start; withdraw regular/repeat courses for valid reasons with Tk. 300 per credit hour fee up to the day before midterm exams. No withdrawal after midterms; incomplete/improvement courses cannot be withdrawn.",
+    "min_credit_load": "Minimum 6 credit hours must be registered per term.",
+    "double_major": "Complete the first major, then apply to the Registrar through the Department Chairman for a second major.",
+    "section_change": "Section changes are not allowed, except for spouses and siblings.",
+    "promotion_rules": [
+      "Science and engineering programs: not promoted if failed, absent, or incomplete in more than 2 out of 5 or 6 courses.",
+      "Arts and social science programs: not promoted if failed, absent, or incomplete in more than 1 out of 4 courses.",
+      "Students with 12 or more credit hours of incomplete and/or repeat courses are not promoted until those credits are completed."
+    ],
+    "readmission": "Studentship is cancelled if a student fails to register for 2 consecutive terms or gets GPA below 2.50 in 2 consecutive terms. Readmission requires an undertaking signed by the student, parent/guardian, and Department Chairman.",
+    "professional_training": "Mandatory final-term course featuring a mock interview board with industry professionals and CV writing (students who are already employed are exempted)."
+  },
+  "document_issuing_fees": {
+    "source_url": "https://www.portcity.edu.bd/HomePage/SubPageDetailsPara/85/Page/academic-document-issuing-application",
+    "last_verified": "2026-12-09",
+    "procedure": "Collect the Document Issuing Application (DIA) form from the Office of the Registrar, pay the fee, obtain clearances from relevant offices, and submit. Previous original certificates, transcripts and NID/birth certificate must be shown to the Admission Office if not shown earlier.",
+    "delivery_normal": "After 7 working days",
+    "delivery_urgent": "After 3 working days",
+    "items": [
+      { "name": "Original Certificate", "normal_bdt": 1000, "urgent_bdt": 2000 },
+      { "name": "Provisional Certificate", "normal_bdt": 500, "urgent_bdt": 1000 },
+      { "name": "Academic Transcript", "normal_bdt": 500, "urgent_bdt": 1000 },
+      { "name": "Partial Transcript", "normal_bdt": 500, "urgent_bdt": 1000 },
+      { "name": "Testimonial", "normal_bdt": 200, "urgent_bdt": 400 },
+      { "name": "Appeared Certificate", "normal_bdt": 200, "urgent_bdt": 400 },
+      { "name": "Studentship Certificate", "normal_bdt": 200, "urgent_bdt": 400 },
+      { "name": "Character Certificate", "normal_bdt": 200, "urgent_bdt": 400 },
+      { "name": "Recommendation Letter", "normal_bdt": 200, "urgent_bdt": 400 },
+      { "name": "Course Waiver Certificate", "normal_bdt": 200, "urgent_bdt": 400 },
+      { "name": "Backlog Certificate", "normal_bdt": 200, "urgent_bdt": 400 },
+      { "name": "English Proficiency Certificate", "normal_bdt": 100, "urgent_bdt": 200 },
+      { "name": "Migration Certificate", "normal_bdt": 100, "urgent_bdt": 200 },
+      { "name": "Medium of Instruction Certificate", "normal_bdt": 100, "urgent_bdt": 200 },
+      { "name": "Semester/Trimester Grade Sheet (each)", "normal_bdt": 100, "urgent_bdt": 200 },
+      { "name": "Grading System Certificate", "normal_bdt": 100, "urgent_bdt": 200 },
+      { "name": "Program Duration Certificate", "normal_bdt": 100, "urgent_bdt": 200 },
+      { "name": "Duplicate Certificate", "normal_bdt": 1000, "urgent_bdt": 2000 },
+      { "name": "Duplicate Transcript", "normal_bdt": 500, "urgent_bdt": 1000 }
+    ]
+  },
+  "department_labs": {
+    "source_url": "https://www.portcity.edu.bd/HomePage/ListPrimary/57/C/facilities-lab",
+    "last_verified": "2026-12-09",
+    "by_department": {
+      "cse": {
+        "department": "Department of Computer Science and Engineering",
+        "labs": ["Programming Lab-1", "Programming Lab-2", "Microprocessor & Microcontroller Lab", "Digital Interfacing Lab"]
+      },
+      "civil": {
+        "department": "Department of Civil Engineering",
+        "labs": ["Engineering Materials Lab", "Geotechnical Engineering Lab", "Fluid Mechanics Lab", "Environmental Engineering Lab", "Surveying Lab", "Engineering Drawing Lab", "Transportation Engineering Lab", "Open Channel Flow Lab", "Structural Mechanics Lab", "Irrigation & Flood Control Lab"]
+      },
+      "eee": {
+        "department": "Department of Electrical and Electronic Engineering",
+        "labs": ["Energy Conversion Lab", "Power System Lab", "Electronics Lab", "Robotics Lab", "Electrical Circuit Lab", "Communication Lab", "Microwave Engineering Lab", "Electrical Lab-1", "Electrical Lab-2"]
+      },
+      "textile": {
+        "department": "Department of Textile Engineering",
+        "labs": ["Testing & Quality Control Lab", "Yarn Manufacturing Engineering Lab", "Fabric Manufacturing Engineering Lab", "Apparel Garments Manufacturing Engineering Lab", "Wet Process Engineering Lab", "Colour Chemistry Lab", "Fabric Structure Lab"]
+      },
+      "fashion": {
+        "department": "Department of Fashion Design and Technology",
+        "labs": ["Illustration Lab", "Pattern Lab", "Sewing Lab", "CAD-CAM Lab", "Fashion Photography Lab"]
+      },
+      "journalism": {
+        "department": "Department of Journalism and Media Studies",
+        "labs": ["Media Lab", "Broadcast Studio"]
+      },
+      "natural_science": {
+        "department": "Department of Natural Science",
+        "labs": ["Physics Lab", "Chemistry Lab"]
+      }
+    }
+  },
+  "batch_shifts": {
+    "source_url": "https://www.portcity.edu.bd/HomePage/SubPageDetailsPara/77/Page/online-class-instructions",
+    "last_verified": "2026-12-09",
+    "day_batch_programs": ["BBA", "BFT (Fashion Design)", "BTE (Textile)", "CEN (Civil)", "CSE", "EEE", "ENG (English)", "JRN (Journalism)", "LL.B.", "LL.M.", "MJR (M.S.S. Journalism)"],
+    "evening_batch_programs": ["BTE (Textile)", "CEN (Civil)", "CSE", "EEE", "MBA", "MCSE"],
+    "note": "Evening batches are listed for BTE, CEN, CSE, EEE, MBA and MCSE on the official class and exam schedule pages. Confirm current intake availability with the Admission Office."
+  },
+  "convocation_3rd": {
+    "source_url": "https://www.portcity.edu.bd/HomePage/SubPageDetailsPara/89/Page/convocation",
+    "last_verified": "2026-12-09",
+    "title": "3rd PCIU Convocation 2027",
+    "date": "First week of February 2027",
+    "venue": "Navy Convention Hall (Ambagan, Tigerpass Road, Chattogram)",
+    "eligible_sessions": "Graduates who completed degree requirements between October 8, 2022 and November 30, 2026",
+    "registration_schedule": "November 26, 2026 to December 15, 2026",
+    "fee_first_degree_bdt": 6000,
+    "fee_second_degree_bdt": 2000,
+    "payment_methods": "bKash (01881075020), Rocket (Biller ID 2994), or cash at the University Accounts Office",
+    "registration_portal": "https://convocation.portcity.edu.bd"
+  },
+  "university_officials": {
+    "source_url": "https://www.portcity.edu.bd/HomePage/SubPageDetailsPara/51/Page/the-university-management-offices-office-of-the-admission",
+    "last_verified": "2026-12-09",
+    "founding_chairman_office_page": "Mr. Zahir Ahammed",
+    "treasurer": "Prof. Dr. Mohammed Ali Chowdhury",
+    "registrar": "Mr. Md. Obaydur Rahman",
+    "controller_of_examinations": "Mr. Md. Salim Hossain",
+    "director_finance": "Mr. Ahasanul Huque Rizon",
+    "deputy_librarian": "Ms. Frhana Noor Chowdhury",
+    "admission_office": {
+      "in_charge": "Khaled Minhaz",
+      "staff": [
+        "Ashekul Quader (Ashik) — Assistant Registrar",
+        "Tapas Chakma — Sr. Executive",
+        "Israt Jahan Ira — Jr. Executive",
+        "Sadia Akter — Jr. Executive"
+      ]
+    },
+    "it_office": [
+      "Mr. Chowdhury Kanak Barua — Joint Registrar (Software)",
+      "Mr. Raju Chakraborty — Assistant System Analyst (HOD, IT Division)"
+    ]
+  },
+  "campus_extras": {
+    "last_verified": "2026-12-09",
+    "partner_universities_url": "https://www.portcity.edu.bd/HomePage/SubPageDetailsPara/76/Page/partners",
+    "partner_universities": [
+      "Kalinga Institute of Industrial Technology (KIIT), India",
+      "Nanchang University, China (http://english.ncu.edu.cn/)",
+      "Panpacific University, Philippines (www.panpacificu.edu.ph)"
+    ],
+    "cultural_forum_pccf": "Port City Cultural Forum (PCCF) is PCIU's student platform for music, drama, recitation, dance, Bengali cultural heritage and multicultural events at home and abroad.",
+    "pciu_journal": "PCIU publishes a peer-reviewed multidisciplinary half-yearly journal every June and December covering Humanities, Social Sciences, Business, Science and Technology.",
+    "sexual_harassment_prevention_committee": "PCIU has a Sexual Harassment Prevention Committee following High Court policy guidelines (https://www.portcity.edu.bd/HomePage/ListPrimary/168/C/facilities-sexual-harassment-prevention-commitee).",
+    "academic_calendar_url": "https://www.portcity.edu.bd/HomePage/AcademicCalender",
+    "notices_url": "https://www.portcity.edu.bd/HomePage/SubPageDetailsPara/13/Page/notices"
   }
 }

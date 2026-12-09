@@ -4,8 +4,8 @@ import { Noto_Sans, Noto_Serif } from "next/font/google";
 import { forwardRef, useLayoutEffect, useRef } from "react";
 
 // Self-hosted by next/font at build time (no runtime calls to Google). Bangla falls back to Hind Siliguri.
-const serif = Noto_Serif({ subsets: ["latin"], weight: ["700"], display: "block" });
-const sans = Noto_Sans({ subsets: ["latin"], weight: ["400", "600", "700"], display: "block" });
+const serif = Noto_Serif({ subsets: ["latin"], weight: ["700"], display: "swap" });
+const sans = Noto_Sans({ subsets: ["latin"], weight: ["400", "600", "700"], display: "swap" });
 
 export const COVER_W = 794;
 export const COVER_H = 1123;
@@ -245,12 +245,12 @@ const CoverPage = forwardRef<HTMLDivElement, { data: CoverData }>(function Cover
       <div style={{ position: "absolute", top: 900, left: 240, right: 240, borderTop: `1.5px solid ${INK}` }} />
 
       {/* details table with aligned colons */}
-      <div style={{ position: "absolute", top: 926, left: 228, width: 380 }}>
+      <div style={{ position: "absolute", top: 926, left: 210, width: 420 }}>
         {rows.map(([k, v, empty]) => (
-          <div key={k} style={{ display: "flex", alignItems: "baseline", height: 26 }}>
-            <span style={{ width: 160, flexShrink: 0, fontSize: 13.5, fontWeight: 600 }}>{k}</span>
+          <div key={k} style={{ display: "flex", alignItems: "center", minHeight: 26 }}>
+            <span style={{ width: 162, flexShrink: 0, fontSize: 13.5, fontWeight: 600 }}>{k}</span>
             <span style={{ width: 14, flexShrink: 0, fontSize: 17 }}>:</span>
-            <span style={{ flex: 1, minWidth: 0, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis", fontSize: 18, color: empty ? MUTED : INK }}>{v}</span>
+            <Fit text={v} max={18} min={12} lines={1} height={24} style={{ flex: 1, minWidth: 0, color: empty ? MUTED : INK }} />
           </div>
         ))}
       </div>

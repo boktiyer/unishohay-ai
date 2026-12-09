@@ -3,6 +3,7 @@
 import { Download, FileText, Printer } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
+import type { FooterData } from "@/lib/admission-data";
 import CoverPage, { captureCover, COVER_H, COVER_W, type CoverData } from "./CoverPage";
 import PageShell, { Card } from "./PageShell";
 import { useLang } from "./Providers";
@@ -26,18 +27,19 @@ const FIELDS: [Key, string, string, number, string?][] = [
 ];
 
 const T = {
-  en: { title: "Cover Page Generator", sub: "Make an A4 assignment or lab report cover page. Nothing you type is saved or sent anywhere.", form: "Cover details", type: "Document Type", pdf: "Download PDF", print: "Print", req: "Required", fix: "Please fill in the required fields.", busy: "Preparing PDF…", preview: "Live preview" },
-  bn: { title: "কভার পেজ জেনারেটর", sub: "A4 অ্যাসাইনমেন্ট বা ল্যাব রিপোর্টের কভার পেজ তৈরি করুন। আপনার তথ্য কোথাও সংরক্ষণ বা পাঠানো হয় না।", form: "কভারের তথ্য", type: "ডকুমেন্টের ধরন", pdf: "PDF ডাউনলোড", print: "প্রিন্ট", req: "আবশ্যক", fix: "অনুগ্রহ করে আবশ্যক ঘরগুলো পূরণ করুন।", busy: "PDF তৈরি হচ্ছে…", preview: "লাইভ প্রিভিউ" },
+  en: { title: "Cover Page Generator", sub: "Make an A4 assignment or lab report cover page. Nothing you type is saved or sent anywhere.", form: "Cover details", type: "Document Type", pdf: "Download PDF", print: "Print", req: "Required", fix: "Please fill in the required fields.", busy: "Preparing PDF…", preview: "Live preview", pdfErr: "Could not create PDF on this device. Please try Print → Save as PDF." },
+  bn: { title: "কভার পেজ জেনারেটর", sub: "A4 অ্যাসাইনমেন্ট বা ল্যাব রিপোর্টের কভার পেজ তৈরি করুন। আপনার তথ্য কোথাও সংরক্ষণ বা পাঠানো হয় না।", form: "কভারের তথ্য", type: "ডকুমেন্টের ধরন", pdf: "PDF ডাউনলোড", print: "প্রিন্ট", req: "আবশ্যক", fix: "অনুগ্রহ করে আবশ্যক ঘরগুলো পূরণ করুন।", busy: "PDF তৈরি হচ্ছে…", preview: "লাইভ প্রিভিউ", pdfErr: "এই ডিভাইসে PDF তৈরি করতে সমস্যা হয়েছে। অনুগ্রহ করে প্রিন্ট → Save as PDF চেষ্টা করুন।" },
 };
 
 const EMPTY: CoverData = { university: "Port City International University", docType: "Assignment", courseCode: "", courseTitle: "", number: "", submittedTo: "", department: "", studentName: "", studentId: "", program: "", batch: "", date: "" };
 
-export default function CoverGenerator() {
+export default function CoverGenerator({ footer }: { footer: FooterData }) {
   const { lang } = useLang();
   const t = T[lang];
   const [data, setData] = useState<CoverData>(EMPTY);
   const [tried, setTried] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [pdfError, setPdfError] = useState("");
   const [scale, setScale] = useState(0.5);
   const [mounted, setMounted] = useState(false);
   const box = useRef<HTMLDivElement>(null);
@@ -64,12 +66,22 @@ export default function CoverGenerator() {
   async function downloadPdf() {
     if (!valid() || !sheet.current) return;
     setBusy(true);
+    setPdfError("");
     try {
-      const [canvas, { jsPDF }] = await Promise.all([captureCover(sheet.current, 3), import("jspdf")]);
+      let canvas: HTMLCanvasElement;
+      try {
+        canvas = await captureCover(sheet.current, 3);
+      } catch {
+        // Fallback to scale 2 on low-memory mobile devices
+        canvas = await captureCover(sheet.current, 2);
+      }
+      const { jsPDF } = await import("jspdf");
       const pdf = new jsPDF({ unit: "mm", format: "a4", orientation: "portrait" });
       pdf.addImage(canvas.toDataURL("image/jpeg", 0.95), "JPEG", 0, 0, 210, 297);
       const name = `${data.docType}-${data.courseCode || "cover"}`.replace(/[^\w\-]+/g, "_");
       pdf.save(`${name}.pdf`);
+    } catch {
+      setPdfError(t.pdfErr);
     } finally {
       setBusy(false);
     }
@@ -84,7 +96,7 @@ export default function CoverGenerator() {
   const input = "w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm outline-none focus:border-brand-violet dark:border-white/10 dark:bg-white/5";
 
   return (
-    <PageShell title={t.title} sub={t.sub}>
+    <PageShell title={t.title} sub={t.sub} footer={footer}>
       <style>{`
         /* kept rendered off-screen (not display:none) so its text can measure and shrink to fit */
         #print-root { position: fixed; left: -10000px; top: 0; pointer-events: none; }
@@ -128,6 +140,7 @@ export default function CoverGenerator() {
               );
             })}
             {tried && missing.length > 0 && <p className="text-sm text-red-500" role="alert">{t.fix}</p>}
+            {pdfError && <p className="text-sm text-red-500" role="alert">{pdfError}</p>}
             <div className="mt-2 flex flex-wrap gap-3">
               <button type="submit" className="btn-primary inline-flex items-center gap-2" disabled={busy}>
                 <Download size={16} /> {busy ? t.busy : t.pdf}
