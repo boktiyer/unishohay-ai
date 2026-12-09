@@ -16,9 +16,12 @@ const GOLD = "#e3a821";
 const INK = "#111827";
 const MUTED = "#9ca3af";
 
+export type NumberMode = "no" | "title";
+
 export interface CoverData {
   university: string;
   docType: string;
+  numberMode: NumberMode;
   courseCode: string;
   courseTitle: string;
   number: string;
@@ -219,8 +222,17 @@ const CoverPage = forwardRef<HTMLDivElement, { data: CoverData }>(function Cover
       <Value center={507} max={27} min={15} lines={2} height={42} {...ph(data.courseTitle, "Course Title")} />
       <Dotted top={530} />
 
-      <Label top={554}>{type} NO.</Label>
-      <Value center={585} max={29} min={18} {...ph(data.number, "00")} />
+      {data.numberMode === "title" ? (
+        <>
+          <Label top={544}>{type} TITLE</Label>
+          <Value center={585} max={25} min={14} lines={2} height={40} {...ph(data.number, `${data.docType} Title`)} />
+        </>
+      ) : (
+        <>
+          <Label top={554}>{type} NO.</Label>
+          <Value center={585} max={29} min={18} {...ph(data.number, "00")} />
+        </>
+      )}
       <Dotted top={608} />
 
       <Divider top={619} />

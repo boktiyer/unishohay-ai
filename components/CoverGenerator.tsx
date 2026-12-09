@@ -10,7 +10,7 @@ import { useLang } from "./Providers";
 
 const TYPES = ["Assignment", "Lab Report", "Report", "Project", "Presentation"];
 
-type Key = Exclude<keyof CoverData, "docType">;
+type Key = Exclude<keyof CoverData, "docType" | "numberMode">;
 /** key, English label, Bangla label, max length, input type */
 const FIELDS: [Key, string, string, number, string?][] = [
   ["university", "University Name", "বিশ্ববিদ্যালয়ের নাম", 60],
@@ -27,11 +27,11 @@ const FIELDS: [Key, string, string, number, string?][] = [
 ];
 
 const T = {
-  en: { title: "Cover Page Generator", sub: "Make an A4 assignment or lab report cover page. Nothing you type is saved or sent anywhere.", form: "Cover details", type: "Document Type", pdf: "Download PDF", print: "Print", req: "Required", fix: "Please fill in the required fields.", busy: "Preparing PDF…", preview: "Live preview", pdfErr: "Could not create PDF on this device. Please try Print → Save as PDF." },
-  bn: { title: "কভার পেজ জেনারেটর", sub: "A4 অ্যাসাইনমেন্ট বা ল্যাব রিপোর্টের কভার পেজ তৈরি করুন। আপনার তথ্য কোথাও সংরক্ষণ বা পাঠানো হয় না।", form: "কভারের তথ্য", type: "ডকুমেন্টের ধরন", pdf: "PDF ডাউনলোড", print: "প্রিন্ট", req: "আবশ্যক", fix: "অনুগ্রহ করে আবশ্যক ঘরগুলো পূরণ করুন।", busy: "PDF তৈরি হচ্ছে…", preview: "লাইভ প্রিভিউ", pdfErr: "এই ডিভাইসে PDF তৈরি করতে সমস্যা হয়েছে। অনুগ্রহ করে প্রিন্ট → Save as PDF চেষ্টা করুন।" },
+  en: { title: "Cover Page Generator", sub: "Make an A4 assignment or lab report cover page. Nothing you type is saved or sent anywhere.", form: "Cover details", type: "Document Type", modeNo: "No.", modeTitle: "Name / Title", titlePh: "e.g. Usability Evaluation", pdf: "Download PDF", print: "Print", req: "Required", fix: "Please fill in the required fields.", busy: "Preparing PDF…", preview: "Live preview", pdfErr: "Could not create PDF on this device. Please try Print → Save as PDF." },
+  bn: { title: "কভার পেজ জেনারেটর", sub: "A4 অ্যাসাইনমেন্ট বা ল্যাব রিপোর্টের কভার পেজ তৈরি করুন। আপনার তথ্য কোথাও সংরক্ষণ বা পাঠানো হয় না।", form: "কভারের তথ্য", type: "ডকুমেন্টের ধরন", modeNo: "নম্বর", modeTitle: "নাম / টাইটেল", titlePh: "যেমন: Usability Evaluation", pdf: "PDF ডাউনলোড", print: "প্রিন্ট", req: "আবশ্যক", fix: "অনুগ্রহ করে আবশ্যক ঘরগুলো পূরণ করুন।", busy: "PDF তৈরি হচ্ছে…", preview: "লাইভ প্রিভিউ", pdfErr: "এই ডিভাইসে PDF তৈরি করতে সমস্যা হয়েছে। অনুগ্রহ করে প্রিন্ট → Save as PDF চেষ্টা করুন।" },
 };
 
-const EMPTY: CoverData = { university: "Port City International University", docType: "Assignment", courseCode: "", courseTitle: "", number: "", submittedTo: "", department: "", studentName: "", studentId: "", program: "", batch: "", date: "" };
+const EMPTY: CoverData = { university: "Port City International University", docType: "Assignment", numberMode: "no", courseCode: "", courseTitle: "", number: "", submittedTo: "", department: "", studentName: "", studentId: "", program: "", batch: "", date: "" };
 
 export default function CoverGenerator({ footer }: { footer: FooterData }) {
   const { lang } = useLang();
@@ -121,22 +121,56 @@ export default function CoverGenerator({ footer }: { footer: FooterData }) {
             </label>
             {FIELDS.map(([k, en, bn, max, type]) => {
               const err = tried && missing.includes(k);
-              const label = k === "number" ? `${data.docType} No.` : lang === "bn" ? bn : en;
+              const isNumber = k === "number";
+              const isTitleMode = isNumber && data.numberMode === "title";
+              const label = isNumber
+                ? isTitleMode
+                  ? lang === "bn"
+                    ? `${data.docType} নাম / টাইটেল`
+                    : `${data.docType} Name / Title`
+                  : lang === "bn"
+                    ? `${data.docType} নং`
+                    : `${data.docType} No.`
+                : lang === "bn"
+                  ? bn
+                  : en;
+              const fieldMax = isTitleMode ? 90 : max;
+              const placeholder = k === "batch" ? "CSE 36 B" : isNumber ? (isTitleMode ? t.titlePh : "01") : undefined;
               return (
-                <label key={k} className="grid gap-1 text-sm font-medium">
-                  <span>{label} <span className="text-red-500">*</span></span>
+                <div key={k} className="grid gap-1 text-sm font-medium">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <label htmlFor={`cover-${k}`}>
+                      {label} <span className="text-red-500">*</span>
+                    </label>
+                    {isNumber && (
+                      <div className="inline-flex rounded-lg border border-slate-200 bg-white/80 p-0.5 text-xs font-semibold dark:border-white/10 dark:bg-white/5" role="group" aria-label="Number or Title">
+                        {(["no", "title"] as const).map((m) => (
+                          <button
+                            key={m}
+                            type="button"
+                            aria-pressed={data.numberMode === m}
+                            onClick={() => setData({ ...data, numberMode: m })}
+                            className={`rounded-md px-2 py-0.5 transition ${data.numberMode === m ? "bg-brand-gradient text-white shadow-sm" : "text-slate-600 hover:text-brand dark:text-slate-300"}`}
+                          >
+                            {m === "no" ? t.modeNo : t.modeTitle}
+                          </button>
+                        ))}
+                      </div>
+                    )}
+                  </div>
                   <input
+                    id={`cover-${k}`}
                     className={`${input} ${err ? "border-red-400" : ""}`}
                     type={type ?? "text"}
                     value={data[k]}
-                    maxLength={max}
+                    maxLength={fieldMax}
                     required
                     aria-invalid={err}
-                    placeholder={k === "batch" ? "CSE 36 B" : undefined}
+                    placeholder={placeholder}
                     onChange={(e) => setData({ ...data, [k]: e.target.value })}
                   />
                   {err && <span className="text-xs text-red-500">{t.req}</span>}
-                </label>
+                </div>
               );
             })}
             {tried && missing.length > 0 && <p className="text-sm text-red-500" role="alert">{t.fix}</p>}
