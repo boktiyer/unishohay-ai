@@ -61,9 +61,10 @@ export function fallbackAnswer(question: string, recent: string[], lang: Lang) {
   const st = detectSmallTalk(question);
   if (st) return { topics: (st === "opinion" ? ["about"] : []) as Topic[], confirm: false, sourced: st === "opinion", text: smallTalkReply(st, lang, question) };
 
-  // A close official FAQ match is the best quick answer — unless it drops a specific program or adds an unasked diploma filter.
+  // A close official FAQ match is the best quick answer — unless it drops a specific program, adds an unasked diploma filter, or shadows a specialized policy/DIA/convocation/shift query.
   const top = r.faqMatches[0];
-  if (top && top.score >= 0.6) {
+  const specialized = /migration|character|original certificate|duplicate|studentship|recommendation|backlog|medium of instruction|testimonial|foundation|withdraw|late registration|double major|section change|promotion|readmission|convocation|evening|সমাবর্তন|ইভিনিং|মাইগ্রেশন|ফাউন্ডেশন|উইথড্র|লেট রেজিস্ট্রেশন/i.test(question);
+  if (top && top.score >= 0.6 && !specialized) {
     const qLower = question.toLowerCase();
     const faqText = `${top.item.q_en} ${top.item.q_bn}`.toLowerCase();
     const faqHasDiploma = /diploma|ডিপ্লোমা/.test(faqText);

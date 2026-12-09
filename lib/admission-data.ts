@@ -210,7 +210,7 @@ export function facultyDeptKeys(question: string, programIds: string[]): string[
 export interface FaqItem { q_en: string; q_bn: string; a_en: string; a_bn: string }
 export const allFaqs: FaqItem[] = [...raw.faqs.items, ...raw.faq_additions];
 
-const STOP = new Set(["the", "what", "how", "is", "are", "for", "can", "does", "and", "pciu", "who", "where", "when", "which", "there", "any", "you", "your", "about", "university", "কী", "কি", "কত", "কোন", "আছে", "এর", "করে", "হয়", "কীভাবে", "কিভাবে", "পিসিআইইউ", "পিসিআইইউ-এর", "করব", "পাব", "লাগে", "লাগবে", "হবে", "দিতে", "যায়", "পারি", "পারব", "আমি", "আমার", "need", "get", "have"]);
+const STOP = new Set(["the", "what", "how", "much", "many", "tell", "give", "please", "show", "is", "are", "for", "can", "does", "and", "pciu", "who", "where", "when", "which", "there", "any", "you", "your", "about", "university", "কী", "কি", "কত", "কোন", "আছে", "এর", "করে", "হয়", "কীভাবে", "কিভাবে", "পিসিআইইউ", "পিসিআইইউ-এর", "করব", "পাব", "লাগে", "লাগবে", "হবে", "দিতে", "যায়", "পারি", "পারব", "আমি", "আমার", "need", "get", "have"]);
 const tokens = (s: string) =>
   new Set(
     s.toLowerCase().replace(/[?,.!:;()'"“”‘’/]/g, " ").split(/\s+/).filter((w) => w.length > 1 && !STOP.has(w))
