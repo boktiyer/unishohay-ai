@@ -4,6 +4,7 @@
  */
 import { bdt, masters, toLangDigits, type Topic } from "./admission-data";
 import { fallbackAnswer, officeReferral } from "./fallback";
+import { SUGGESTED_QUESTIONS } from "./suggested-questions";
 import type { Lang, MasterProgram } from "@/types";
 
 export const NOT_PUBLISHED = {
@@ -165,6 +166,9 @@ function backgroundPlan(q: string, recent: string[], lang: Lang): AnswerPlan | n
 
 /* ---------------- Main planner ---------------- */
 
+const normQ = (s: string) => s.trim().toLowerCase().replace(/[?!.,।]+$/g, "").replace(/\s+/g, " ");
+const SUGGESTED_SET = new Set(SUGGESTED_QUESTIONS.flatMap((q) => [normQ(q.en), normQ(q.bn)]));
+
 export function planAnswer(question: string, recent: string[], lang: Lang): AnswerPlan {
   const q = question.toLowerCase();
 
@@ -177,6 +181,14 @@ export function planAnswer(question: string, recent: string[], lang: Lang): Answ
   if (bg) return bg;
 
   const fb = fallbackAnswer(question, recent, lang);
-  if (!fb.sourced) return notPublished(lang);
+  if (!fb.sourced) return fixed(fb.text, ["contact"], false, false);
+
+  // Instant zero-LLM answers for suggested chips and direct official FAQ hits (always built live from admission-info.json).
+  const isSuggested = SUGGESTED_SET.has(normQ(question));
+  const isDirectFaq = fb.topics.length === 1 && fb.topics[0] === "faqs";
+  if (isSuggested || isDirectFaq) {
+    return fixed(fb.text, fb.topics, true, fb.confirm);
+  }
+
   return { mode: "rewrite", text: fb.text, sourced: true, confirm: fb.confirm, topics: fb.topics };
 }

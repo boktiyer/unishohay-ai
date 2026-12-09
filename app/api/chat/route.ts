@@ -1,26 +1,48 @@
-import { ThinkingLevel } from "@google/genai";
-import { detectLang } from "@/lib/admission-data";
 import { planAnswer } from "@/lib/answer";
-import { detectSmallTalk, smallTalkReply } from "@/lib/small-talk";
+import { detectLang } from "@/lib/format";
 import { buildSystemInstruction, getGemini, MODELS } from "@/lib/gemini";
+import { detectSmallTalk, smallTalkReply } from "@/lib/small-talk";
 import type { Lang } from "@/types";
 
 export const runtime = "nodejs";
-export const preferredRegion = "sin1"; // Singapore: closest Vercel region to Bangladesh
-export const maxDuration = 60;
+export const maxDuration = 30;
 export const dynamic = "force-dynamic";
 
-const MAX_HISTORY = 12;
-/** Models that hit their quota (429) or are unavailable (404), remembered per server instance. */
-const exhaustedUntil = new Map<string, number>();
+const MAX_HISTORY = 8;
 const MAX_CHARS = 2000;
+const MAX_HISTORY_ITEM_CHARS = 800;
+
+/** Models that hit quota (429), overload (503), timeout, or 404 — remembered per warm instance. */
+const exhaustedUntil = new Map<string, number>();
+
+/** Lightweight sliding-window rate limiter per IP (25 requests / 60s). */
+const RATE_WINDOW_MS = 60_000;
+const RATE_MAX = 25;
+const rateBuckets = new Map<string, number[]>();
+
+function isRateLimited(req: Request): boolean {
+  const ip = req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || req.headers.get("x-real-ip") || "anon";
+  const now = Date.now();
+  const cutoff = now - RATE_WINDOW_MS;
+  const recent = (rateBuckets.get(ip) ?? []).filter((t) => t > cutoff);
+  if (recent.length >= RATE_MAX) {
+    rateBuckets.set(ip, recent);
+    return true;
+  }
+  recent.push(now);
+  rateBuckets.set(ip, recent);
+  if (rateBuckets.size > 500) {
+    for (const [k, v] of rateBuckets) {
+      if (!v.length || v[v.length - 1] <= cutoff) rateBuckets.delete(k);
+    }
+  }
+  return false;
+}
 
 const ERR = {
   empty: { en: "Please type a question first.", bn: "অনুগ্রহ করে আগে একটি প্রশ্ন লিখুন।" },
   long: { en: "Your message is too long. Please keep it under 2000 characters.", bn: "আপনার বার্তাটি অনেক বড়। অনুগ্রহ করে ২০০০ অক্ষরের মধ্যে রাখুন।" },
-  key: { en: "The AI service is not configured yet (missing GEMINI_API_KEY). Please contact the site administrator.", bn: "এআই সার্ভিস এখনো কনফিগার করা হয়নি (GEMINI_API_KEY নেই)। অনুগ্রহ করে সাইট অ্যাডমিনের সাথে যোগাযোগ করুন।" },
   rate: { en: "Too many requests right now. Please wait a minute and try again.", bn: "এই মুহূর্তে অনেক বেশি অনুরোধ আসছে। এক মিনিট অপেক্ষা করে আবার চেষ্টা করুন।" },
-  busy: { en: "The AI service is very busy right now. Please try again in a few moments.", bn: "এআই সার্ভিস এই মুহূর্তে খুব ব্যস্ত। কিছুক্ষণ পর আবার চেষ্টা করুন।" },
   generic: { en: "Sorry, something went wrong while generating the answer. Please try again.", bn: "দুঃখিত, উত্তর তৈরি করতে সমস্যা হয়েছে। অনুগ্রহ করে আবার চেষ্টা করুন।" },
 };
 
@@ -49,91 +71,90 @@ export async function POST(req: Request) {
   const lang = last ? detectLang(last.content) : "en";
   if (!last || last.role !== "user") return fail("empty", lang, 400);
   if (last.content.length > MAX_CHARS) return fail("long", lang, 400);
+  if (isRateLimited(req)) return fail("rate", lang, 429);
 
-  // Casual chat (hi / how are you / your name / thanks / bye / off-topic): answer instantly.
+  // Instant path 1: greetings, creator/developer identity, thanks, bye, off-topic/other universities.
   const smallTalk = detectSmallTalk(last.content);
   if (smallTalk && smallTalk !== "opinion") {
     return new Response(smallTalkReply(smallTalk, lang, last.content), {
-      headers: { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "no-cache", "X-Sourced": "0", "X-Confirm": "0", "X-Sources": "" },
+      headers: {
+        "Content-Type": "text/plain; charset=utf-8",
+        "Cache-Control": "no-cache",
+        "X-Mode": "instant",
+        "X-Model": "instant",
+        "X-Sourced": "0",
+        "X-Confirm": "0",
+        "X-Sources": "",
+      },
     });
   }
 
-  // All facts are looked up in code. Fixed replies (not published / ask background) skip Gemini.
-  const previousUser = messages.slice(0, -1).filter((m) => m.role === "user").slice(-3).map((m) => m.content);
+  // Instant path 2: all facts are looked up in code. Suggested chips, direct FAQs, fixed replies skip Gemini.
+  const previousUser = messages.slice(0, -1).filter((m) => m.role === "user").slice(-3).map((m) => m.content.slice(0, MAX_HISTORY_ITEM_CHARS));
   const plan = planAnswer(last.content, previousUser, lang);
   const planHeaders = (extra: Record<string, string> = {}) => ({
     "Content-Type": "text/plain; charset=utf-8",
     "Cache-Control": "no-cache",
     "X-Sourced": plan.sourced ? "1" : "0",
     "X-Confirm": plan.confirm ? "1" : "0",
-    "X-Sources": plan.sourced ? plan.topics.slice(0, 3).join(",") : "contact",
+    "X-Sources": plan.sourced ? plan.topics.slice(0, 3).join(",") : "",
     ...extra,
   });
-  if (plan.mode === "fixed") return new Response(plan.text, { headers: planHeaders({ "X-Mode": "fixed" }) });
+  if (plan.mode === "fixed") return new Response(plan.text, { headers: planHeaders({ "X-Mode": "fixed", "X-Model": "instant" }) });
 
   const ai = getGemini();
-  if (!ai) return new Response(plan.text, { headers: planHeaders({ "X-Fallback": "1", "X-Mode": "draft" }) });
+  if (!ai) return new Response(plan.text, { headers: planHeaders({ "X-Fallback": "1", "X-Mode": "draft", "X-Model": "fallback" }) });
 
-  const contents = messages.map((m) => ({ role: m.role === "assistant" ? "model" : "user", parts: [{ text: m.content }] }));
+  // Trim prior history entries to prevent prompt bloat / abuse
+  const contents = messages.map((m, idx) => ({
+    role: m.role === "assistant" ? "model" : "user",
+    parts: [{ text: idx === messages.length - 1 ? m.content : m.content.slice(0, MAX_HISTORY_ITEM_CHARS) }],
+  }));
   const baseConfig = {
     systemInstruction: buildSystemInstruction(plan.text, lang),
     temperature: 0.1,
-    maxOutputTokens: 2500,
+    maxOutputTokens: 1200,
   };
-  // Low thinking = much faster first token (MINIMAL is rejected by gemini-3.8-flash). Dropped automatically if a model rejects it.
-  let useFastThinking = true;
 
-  // Free-tier Gemini often returns 503 (overloaded) or 429 (per-model quota).
-  // Go through all models, up to 2 rounds; drop models that are out of quota or missing.
   let stream: AsyncGenerator<{ text?: string }> | null = null;
+  let usedModel = "";
   let lastStatus: number | undefined;
   const now = Date.now();
   let candidates = MODELS.filter((m) => (exhaustedUntil.get(m) ?? 0) < now);
   if (!candidates.length) candidates = [...MODELS];
-  // Give Gemini at most ~8s to start answering; after that, answer straight from the dataset.
+
+  // Fast fail-over: max 3.5s per model attempt, 6.5s total budget before instant dataset fallback.
   const started = Date.now();
-  const DEADLINE_MS = 8000;
-  const callModel = async (model: string, config: object) => {
+  const DEADLINE_MS = 6500;
+  const PER_MODEL_MS = 3500;
+
+  for (const model of candidates) {
+    const remaining = DEADLINE_MS - (Date.now() - started);
+    if (remaining < 800) break;
     const ctrl = new AbortController();
-    const timer = setTimeout(() => ctrl.abort(), Math.max(1500, DEADLINE_MS - (Date.now() - started)));
+    const timer = setTimeout(() => ctrl.abort(), Math.min(PER_MODEL_MS, remaining));
     try {
-      return await ai.models.generateContentStream({ model, contents, config: { ...config, abortSignal: ctrl.signal } });
-    } finally {
-      clearTimeout(timer); // only the wait for the first response is limited, not the streaming itself
-    }
-  };
-  outer: for (let round = 0; round < 2 && candidates.length; round++) {
-    if (round) await new Promise((r) => setTimeout(r, 1000));
-    for (const model of [...candidates]) {
-      if (Date.now() - started > DEADLINE_MS) break outer;
-      try {
-        const config = useFastThinking ? { ...baseConfig, thinkingConfig: { thinkingLevel: ThinkingLevel.LOW } } : baseConfig;
-        stream = await callModel(model, config);
-        break outer;
-      } catch (err) {
-        lastStatus = (err as { status?: number })?.status;
-        console.error(`Gemini error [${model}]:`, lastStatus, (err as Error)?.message?.slice(0, 200));
-        if (lastStatus === 400 && useFastThinking) {
-          useFastThinking = false; // model does not support thinkingLevel: retry without it
-          try {
-            stream = await callModel(model, baseConfig);
-            break outer;
-          } catch (e2) {
-            lastStatus = (e2 as { status?: number })?.status;
-          }
-        }
-        if (lastStatus === 400 || lastStatus === 401 || lastStatus === 403) break outer; // bad key / request
-        if (lastStatus === 404 || lastStatus === 429) {
-          candidates = candidates.filter((m) => m !== model);
-          exhaustedUntil.set(model, Date.now() + 10 * 60_000); // skip this model for 10 minutes
-        }
+      stream = await ai.models.generateContentStream({ model, contents, config: { ...baseConfig, abortSignal: ctrl.signal } });
+      usedModel = model;
+      clearTimeout(timer);
+      break;
+    } catch (err) {
+      clearTimeout(timer);
+      lastStatus = (err as { status?: number })?.status;
+      const isAbort = (err as Error)?.name === "AbortError";
+      console.error(`Gemini error [${model}]:`, lastStatus ?? (isAbort ? "TIMEOUT" : "ERR"), (err as Error)?.message?.slice(0, 160));
+      if (lastStatus === 400 || lastStatus === 401 || lastStatus === 403) break;
+      if (lastStatus === 404 || lastStatus === 429) {
+        exhaustedUntil.set(model, Date.now() + 10 * 60_000);
+      } else if (lastStatus === 503 || isAbort) {
+        exhaustedUntil.set(model, Date.now() + 3 * 60_000); // cool down overloaded/slow model for 3 min
       }
     }
   }
+
   if (!stream) {
     if (lastStatus === 401 || lastStatus === 403) return fail("generic", lang, 502);
-    // Gemini busy / out of quota / too slow: send the dataset draft as is.
-    return new Response(plan.text, { headers: planHeaders({ "X-Fallback": "1", "X-Mode": "draft" }) });
+    return new Response(plan.text, { headers: planHeaders({ "X-Fallback": "1", "X-Mode": "draft", "X-Model": "fallback" }) });
   }
 
   const encoder = new TextEncoder();
@@ -158,6 +179,7 @@ export async function POST(req: Request) {
       "Content-Type": "text/plain; charset=utf-8",
       "Cache-Control": "no-cache, no-transform",
       "X-Mode": "rewrite",
+      "X-Model": usedModel,
       "X-Sourced": plan.sourced ? "1" : "0",
       "X-Confirm": plan.confirm ? "1" : "0",
       "X-Sources": plan.topics.slice(0, 3).join(","),

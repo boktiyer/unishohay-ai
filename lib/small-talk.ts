@@ -1,16 +1,44 @@
 /**
- * Friendly replies for casual chat ("hi", "how are you", "your name?") and opinion questions
- * ("is PCIU good?") so the bot sounds natural even when Gemini is unavailable.
- * Opinion answers list only verifiable facts from the dataset; no rankings or personal opinions.
+ * Friendly instant replies for casual chat, developer identity, opinion questions, and off-topic queries.
+ * Runs before any LLM call for ~50-300ms latency and 100% deterministic accuracy.
  */
 import { admission as A, links, toLangDigits } from "./admission-data";
+import { creatorReply, DEVELOPER_INFO } from "./developer-info";
 import type { Lang } from "@/types";
 
 export type SmallTalkKind = "greeting" | "how_are_you" | "identity" | "creator" | "thanks" | "bye" | "opinion" | "off_topic";
 
+const HAS_PCIU = /\bpciu\b|port\s*city|পিসিআইইউ|পোর্ট\s*সিটি/i;
+const OTHER_UNIS = /\b(iiuc|cuet|buet|ruet|kuet|sust|nsu|brac|aiub|diu|iub|ewu|uiu|aust|ustc|bgc\s*trust|premier\s*university|southern\s*university|east\s*delta|chittagong\s*university|dhaka\s*university|north\s*south|daffodil)\b|আইআইইউসি|চুয়েট|বুয়েট|কুয়েট|রুয়েট|চট্টগ্রাম\s*বিশ্ববিদ্যালয়|ঢাকা\s*বিশ্ববিদ্যালয়|প্রিমিয়ার\s*(ইউনিভার্সিটি|ভার্সিটি|বিশ্ববিদ্যালয়)|সাউদার্ন\s*(ইউনিভার্সিটি|ভার্সিটি)|ইস্ট\s*ডেল্টা|নর্থ\s*সাউথ|ব্র্যাক\s*(ইউনিভার্সিটি|ভার্সিটি)|ড্যাফোডিল/i;
+
+const CREATOR_RE = new RegExp(
+  [
+    // English (with common typos: devloped, devoloped, devloper, creater, bulit)
+    String.raw`who\s+(has\s+)?(made|built|bulit|created|developed|devloped|devoloped|designed|coded|programmed)\s+(you|this|it|unishohay|the\s+(site|website|app|bot|chatbot|ai))`,
+    String.raw`who('s|\s+is|\s+are)\s+(your|the)\s+(developers?|devlopers?|creators?|creaters?|founders?|makers?|authors?|builders?|team)`,
+    String.raw`who\s+is\s+behind`,
+    String.raw`(your|this\s+(site|website|app|bot|chatbot)'?s?)\s+(creators?|creaters?|developers?|devlopers?|founders?|makers?|team|author)\b`,
+    String.raw`\b(developer|devloper|creator|creater|founder|author)\s*(name|info|details|ke)\b`,
+    String.raw`\bteam\s*trio\s*code\b`,
+    // Bangla
+    String.raw`তোমাকে\s+কে|তোকে\s+কে|আপনাকে\s+কে`,
+    String.raw`কে\s+(বানিয়েছে|বানাইছে|বানালো|বানাইল|তৈরি\s*করেছে|তৈরী\s*করেছে|ডেভেলপ\s*করেছে|ডেভলপ\s*করেছে|ডিজাইন\s*করেছে|কোড\s*করেছে)`,
+    String.raw`(ডেভেলপার|ডেভলপার|নির্মাতা|স্রষ্টা|ফাউন্ডার)\s*কে|কে\s*(ডেভেলপার|ডেভলপার|নির্মাতা)`,
+    String.raw`কার\s+(তৈরি|বানানো)|টিমে\s*কারা`,
+    String.raw`(chatbot|bot|ai|website|site|app|tomar|তোমার|চ্যাটবট|বট|এআই|ওয়েবসাইট|সাইট|অ্যাপ).{0,22}(founder|developer|devloper|creator|ফাউন্ডার|ডেভেলপার|নির্মাতা)`,
+    // Banglish & mixed Bangla + Banglish
+    String.raw`(tomake|toke|apnake|eta|ei\s+(website|site|bot|chatbot|app|ai)|এই\s+(bot|chatbot|website|site|app|ai))(\s*ta)?\s+(ke|k)\s*(banai|banay|bana|create|toiri|tori|build|develop|devlop|kor|make)`,
+    String.raw`\bke\s+(banai\w*|banay\w*|bana\w*|create\s+kor\w*|toiri\s+kor\w*|tori\s+kor\w*|build\s+kor\w*|develop\w*\s+kor\w*|devlop\w*\s+kor\w*)`,
+    String.raw`\bkar\s+(toiri|tori|banano)\b`,
+    String.raw`\btomar\s+(developer|devloper|creator|creater|founder|maker)\b`,
+    String.raw`team\s*e\s*kara|tomader\s+team`,
+  ].join("|"),
+  "i"
+);
+
 const PATTERNS: [SmallTalkKind, RegExp][] = [
-  ["opinion", /(is|how).{0,25}(pciu|port city|university|it|this).{0,20}(good|bad|best|worth|quality|reputation)|should i (study|join|take admission|choose)|worth (it|joining)|ভালো না খারাপ|খারাপ না ভালো|ভালো হবে|খারাপ হবে|কেমন হবে|কেমন ভার্সিটি|কেমন ইউনিভার্সিটি|ভার্সিটি কেমন|ইউনিভার্সিটি কেমন|ভর্তি হওয়া (কি )?উচিত|ভালো কি না|মান কেমন|better than|worse than|vs.?|চেয়ে ভালো|থেকে ভালো|তুলনায় ভালো/i],
-  ["creator", /who (made|built|created|developed|designed) (you|this|unishohay)|who('s| is| are) (your|the) (developers?|creators?|founders?|makers?|team)|who is behind|your (creators?|developers?|founder|makers?|team)\b|তোমাকে কে|তোকে কে|আপনাকে কে|কে বানিয়েছে|কে বানাইছে|কে তৈরি করেছে|নির্মাতা|ডেভেলপার কে|কার তৈরি|টিমে কারা|(chatbot|bot|ai|tomar|তোমার|চ্যাটবট|এআই).{0,15}(founder|ফাউন্ডার)|tomake ke|tomar (developer|creator|founder|maker)|bke (banai|create|toiri|tori|build|develop)|bkar toiri|team ?e kara|tomader team/i],
+  ["opinion", /(is|how).{0,25}(pciu|port city|university|it|this).{0,20}(good|bad|best|worth|quality|reputation)|should i (study|join|take admission|choose)|worth (it|joining)|ভালো না খারাপ|খারাপ না ভালো|ভালো হবে|খারাপ হবে|কেমন হবে|কেমন ভার্সিটি|কেমন ইউনিভার্সিটি|ভার্সিটি কেমন|ইউনিভার্সিটি কেমন|ভর্তি হওয়া (কি )?উচিত|ভালো কি না|মান কেমন|better than|worse than| vs.? |চেয়ে ভালো|থেকে ভালো|তুলনায় ভালো/i],
+  ["creator", CREATOR_RE],
   ["identity", /your name|who are you|what are you|are you (a )?(bot|human|ai|chatgpt)|তোমার নাম|তোর নাম|আপনার নাম|তুমি কে|তুই কে|আপনি কে|তুমি কি মানুষ|তুমি কি রোবট/i],
   ["how_are_you", /how are you|how r u|how's it going|what's up|কেমন আছ|কেমন আছিস|কেমন আছেন|কি খবর|কী খবর|কি অবস্থা/i],
   ["thanks", /^(thanks|thank you|thx|tnx|ধন্যবাদ|থ্যাংক|থ্যাঙ্ক)/i],
@@ -19,7 +47,7 @@ const PATTERNS: [SmallTalkKind, RegExp][] = [
   ["off_topic", /\b(weather|cricket|football|movie|song|joke|recipe|bitcoin|politics)\b|অন্য (ভার্সিটি|ইউনিভার্সিটি)|আবহাওয়া|ক্রিকেট|গান|সিনেমা|কৌতুক/i],
 ];
 
-/** Short casual messages only (long questions that merely start with "hi" go to normal retrieval). */
+/** Short casual messages, creator queries, opinions, and off-topic/other-university queries. */
 export function detectSmallTalk(text: string): SmallTalkKind | null {
   const q = text.trim();
   for (const [kind, re] of PATTERNS) {
@@ -27,6 +55,8 @@ export function detectSmallTalk(text: string): SmallTalkKind | null {
     if ((kind === "greeting" || kind === "thanks" || kind === "bye") && q.length > 40) continue;
     return kind;
   }
+  // Mentioning another university without mentioning PCIU -> strictly PCIU-only reply
+  if (OTHER_UNIS.test(q) && !HAS_PCIU.test(q)) return "off_topic";
   return null;
 }
 
@@ -40,14 +70,7 @@ const OFFER = {
   bn: "পিসিআইইউ নিয়ে যেকোনো প্রশ্ন করুন: বিভাগ, ফি, যোগ্যতা, ভর্তির তারিখ, বৃত্তি বা ক্যাম্পাস জীবন।",
 };
 
-/** Creator answer: names and spellings are fixed, never change them. */
-const CREATOR = {
-  bn: `আমাকে তৈরি করেছেন **Boktiyer Hossen** (CSE 36 B, CR) এবং তাঁর সহযোগী **Iftekhar Bin Nasim** ও **Tridip Chakraborty**। আমরা PCIU শিক্ষার্থীদের সহায়তার উদ্দেশ্যে UniShohayAI তৈরি করেছি।\n\n- Founder & Lead Developer: Boktiyer Hossen (CSE, Batch 36 B, Class Representative)\n- Team Members & Collaborators: Iftekhar Bin Nasim, Tridip Chakraborty\n\n**UniShohayAI — Your Smart University Companion!**`,
-  en: `I was created by **Boktiyer Hossen** (CSE 36 B, CR) along with his collaborators **Iftekhar Bin Nasim** and **Tridip Chakraborty**. We built UniShohayAI to help PCIU students.\n\n- Founder & Lead Developer: Boktiyer Hossen (CSE, Batch 36 B, Class Representative)\n- Team Members & Collaborators: Iftekhar Bin Nasim, Tridip Chakraborty\n\n**UniShohayAI — Your Smart University Companion!**`,
-  banglish: `Amake toiri korechen **Boktiyer Hossen** (CSE 36 B, CR) ebong tar sohojogi **Iftekhar Bin Nasim** o **Tridip Chakraborty**. Amra PCIU students der help korar jonno UniShohayAI toiri korechi.\n\n- Founder & Lead Developer: Boktiyer Hossen (CSE, Batch 36 B, Class Representative)\n- Team Members & Collaborators: Iftekhar Bin Nasim, Tridip Chakraborty\n\n**UniShohayAI — Your Smart University Companion!**`,
-};
-
-const BANGLISH = /\b(ke|kar|kara|tomake|tomar|tomader|korse|koreche|banai\w*|toiri|tori|ache|ei|amake)\b/i;
+const BANGLISH = /\b(ke|kar|kara|tomake|tomar|tomader|korse|koreche|banai\w*|banay\w*|toiri|tori|ache|ei|amake|eta)\b/i;
 
 export function smallTalkReply(kind: SmallTalkKind, lang: Lang, text = ""): string {
   const bn = lang === "bn";
@@ -59,11 +82,10 @@ export function smallTalkReply(kind: SmallTalkKind, lang: Lang, text = ""): stri
       return bn ? `আমি ভালো আছি, জিজ্ঞাসা করার জন্য ধন্যবাদ! আপনাকে কীভাবে সাহায্য করতে পারি? ${OFFER.bn}` : `I'm doing well, thanks for asking! How can I help you today? ${OFFER.en}`;
     case "identity":
       return bn
-        ? `আমার নাম **ইউনিসহায় এআই (UniShohayAI)**। আমি পিসিআইইউ কম্পিউটার ক্লাব হ্যাকাথনের জন্য তৈরি একটি এআই স্টুডেন্ট অ্যাসিস্ট্যান্ট (মানুষ নই, পিসিআইইউ-এর অফিসিয়াল সেবাও নই)। আমাকে তৈরি করেছেন Boktiyer Hossen ও তাঁর টিম। ${OFFER.bn}`
-        : `I'm **UniShohayAI**, an AI-powered student assistant built for the PCIU Computer Club Hackathon (not a human, and not an official PCIU service). I was created by Boktiyer Hossen and his team. ${OFFER.en}`;
+        ? `আমার নাম **ইউনিসহায় এআই (${DEVELOPER_INFO.projectName})**। ${DEVELOPER_INFO.unofficialNote.bn} আমাকে তৈরি করেছেন **${DEVELOPER_INFO.founderAndLead.name}** ও তাঁর টিম (**${DEVELOPER_INFO.teamName}**), ${DEVELOPER_INFO.event.bn}-এর জন্য। ${OFFER.bn}`
+        : `I'm **${DEVELOPER_INFO.projectName}**. ${DEVELOPER_INFO.unofficialNote.en} I was created by **${DEVELOPER_INFO.founderAndLead.name}** and his team (**${DEVELOPER_INFO.teamName}**) for the ${DEVELOPER_INFO.event.en}. ${OFFER.en}`;
     case "creator":
-      if (bn) return CREATOR.bn;
-      return BANGLISH.test(text) ? CREATOR.banglish : CREATOR.en;
+      return creatorReply(lang, !bn && BANGLISH.test(text));
     case "thanks":
       return bn ? "আপনাকেও ধন্যবাদ! আর কোনো প্রশ্ন থাকলে নির্দ্বিধায় জিজ্ঞাসা করুন।" : "You're welcome! Feel free to ask if you have any other questions.";
     case "bye":
@@ -78,7 +100,7 @@ export function smallTalkReply(kind: SmallTalkKind, lang: Lang, text = ""): stri
             `${d(9)}টি ব্যাচেলর ও একাধিক মাস্টার্স প্রোগ্রাম, তিনটি অনুষদে।`,
             "ইউজিসি নির্দেশনা অনুযায়ী OBE কারিকুলাম; সিএসই বিভাগ BAETE দ্বারা মূল্যায়িত (ডিসেম্বর ২০২৩); IQAC আছে।",
             "মোট শিক্ষার্থীর ৬% বৃত্তি পায়, দরিদ্রদের জন্য আর্থিক সহায়তা আছে।",
-            "লাইব্রেরি ও ই-লাইব্রেরি, অ্যাম্বুলেন্সসহ মেডিকেল সেন্টার, বিতর্ক, খেলা, আইটি ও সাংস্কৃতিক ফোরাম।",
+            "লাইব্রেরি ও ই-লাইব্রেরি, অ্যাম্বুলেন্সসহ মেডিকেল সেন্টার, বিভাগভিত্তিক ৩৯টি ল্যাব, বিতর্ক, খেলা, আইটি ও সাংস্কৃতিক ফোরাম।",
             "রাজনীতিমুক্ত ও ধূমপানমুক্ত ক্যাম্পাস।",
           ]
         : [
@@ -86,7 +108,7 @@ export function smallTalkReply(kind: SmallTalkKind, lang: Lang, text = ""): stri
             "9 bachelor's and several master's programs across three faculties.",
             p.academic_quality.slice(0, 2).join(" "),
             "6% of students receive scholarships, plus need-based financial aid.",
-            "Library and e-library, a medical center with ambulance, and debate, sports, IT and cultural forums.",
+            "Library and e-library, a medical center with ambulance, 39 departmental labs, and debate, sports, IT and cultural forums.",
             p.campus_policies.slice(0, 2).join(", ") + ".",
           ];
       return bn
