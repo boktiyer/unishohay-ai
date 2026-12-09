@@ -10,13 +10,14 @@ import { useLang } from "./Providers";
 
 const TYPES = ["Assignment", "Lab Report", "Report", "Project", "Presentation"];
 
-type Key = Exclude<keyof CoverData, "docType" | "numberMode">;
+type Key = Exclude<keyof CoverData, "docType">;
 /** key, English label, Bangla label, max length, input type */
 const FIELDS: [Key, string, string, number, string?][] = [
   ["university", "University Name", "বিশ্ববিদ্যালয়ের নাম", 60],
   ["courseCode", "Course Code", "কোর্স কোড", 20],
   ["courseTitle", "Course Title", "কোর্সের নাম", 80],
   ["number", "Number", "নম্বর", 10],
+  ["docTitle", "Name / Title", "নাম / টাইটেল", 90],
   ["submittedTo", "Submitted To", "যাঁর কাছে জমা", 60],
   ["department", "Department", "বিভাগ", 40],
   ["studentName", "Student Name", "শিক্ষার্থীর নাম", 60],
@@ -27,11 +28,11 @@ const FIELDS: [Key, string, string, number, string?][] = [
 ];
 
 const T = {
-  en: { title: "Cover Page Generator", sub: "Make an A4 assignment or lab report cover page. Nothing you type is saved or sent anywhere.", form: "Cover details", type: "Document Type", modeNo: "No.", modeTitle: "Name / Title", titlePh: "e.g. Usability Evaluation", pdf: "Download PDF", print: "Print", req: "Required", fix: "Please fill in the required fields.", busy: "Preparing PDF…", preview: "Live preview", pdfErr: "Could not create PDF on this device. Please try Print → Save as PDF." },
-  bn: { title: "কভার পেজ জেনারেটর", sub: "A4 অ্যাসাইনমেন্ট বা ল্যাব রিপোর্টের কভার পেজ তৈরি করুন। আপনার তথ্য কোথাও সংরক্ষণ বা পাঠানো হয় না।", form: "কভারের তথ্য", type: "ডকুমেন্টের ধরন", modeNo: "নম্বর", modeTitle: "নাম / টাইটেল", titlePh: "যেমন: Usability Evaluation", pdf: "PDF ডাউনলোড", print: "প্রিন্ট", req: "আবশ্যক", fix: "অনুগ্রহ করে আবশ্যক ঘরগুলো পূরণ করুন।", busy: "PDF তৈরি হচ্ছে…", preview: "লাইভ প্রিভিউ", pdfErr: "এই ডিভাইসে PDF তৈরি করতে সমস্যা হয়েছে। অনুগ্রহ করে প্রিন্ট → Save as PDF চেষ্টা করুন।" },
+  en: { title: "Cover Page Generator", sub: "Make an A4 assignment or lab report cover page. Nothing you type is saved or sent anywhere.", form: "Cover details", type: "Document Type", opt: "Optional", noOrTitleErr: "Enter No., Title, or both", titlePh: "e.g. Usability Evaluation", pdf: "Download PDF", print: "Print", req: "Required", fix: "Please fill in the required fields.", busy: "Preparing PDF…", preview: "Live preview", pdfErr: "Could not create PDF on this device. Please try Print → Save as PDF." },
+  bn: { title: "কভার পেজ জেনারেটর", sub: "A4 অ্যাসাইনমেন্ট বা ল্যাব রিপোর্টের কভার পেজ তৈরি করুন। আপনার তথ্য কোথাও সংরক্ষণ বা পাঠানো হয় না।", form: "কভারের তথ্য", type: "ডকুমেন্টের ধরন", opt: "ঐচ্ছিক", noOrTitleErr: "নম্বর বা টাইটেল (অথবা দুটোই) লিখুন", titlePh: "যেমন: Usability Evaluation", pdf: "PDF ডাউনলোড", print: "প্রিন্ট", req: "আবশ্যক", fix: "অনুগ্রহ করে আবশ্যক ঘরগুলো পূরণ করুন।", busy: "PDF তৈরি হচ্ছে…", preview: "লাইভ প্রিভিউ", pdfErr: "এই ডিভাইসে PDF তৈরি করতে সমস্যা হয়েছে। অনুগ্রহ করে প্রিন্ট → Save as PDF চেষ্টা করুন।" },
 };
 
-const EMPTY: CoverData = { university: "Port City International University", docType: "Assignment", numberMode: "no", courseCode: "", courseTitle: "", number: "", submittedTo: "", department: "", studentName: "", studentId: "", program: "", batch: "", date: "" };
+const EMPTY: CoverData = { university: "Port City International University", docType: "Assignment", courseCode: "", courseTitle: "", number: "", docTitle: "", submittedTo: "", department: "", studentName: "", studentId: "", program: "", batch: "", date: "" };
 
 export default function CoverGenerator({ footer }: { footer: FooterData }) {
   const { lang } = useLang();
@@ -57,7 +58,10 @@ export default function CoverGenerator({ footer }: { footer: FooterData }) {
     return () => ro.disconnect();
   }, []);
 
-  const missing = FIELDS.filter(([k]) => !data[k].trim()).map(([k]) => k);
+  const hasNoOrTitle = Boolean(data.number.trim() || data.docTitle.trim());
+  const missing = FIELDS.filter(([k]) =>
+    k === "number" || k === "docTitle" ? !hasNoOrTitle : !data[k].trim()
+  ).map(([k]) => k);
   const valid = () => {
     setTried(true);
     return missing.length === 0;
@@ -121,55 +125,43 @@ export default function CoverGenerator({ footer }: { footer: FooterData }) {
             </label>
             {FIELDS.map(([k, en, bn, max, type]) => {
               const err = tried && missing.includes(k);
-              const isNumber = k === "number";
-              const isTitleMode = isNumber && data.numberMode === "title";
-              const label = isNumber
-                ? isTitleMode
+              const isNoOrTitle = k === "number" || k === "docTitle";
+              const isRequired = k === "number" ? !data.docTitle.trim() : k === "docTitle" ? !data.number.trim() : true;
+              const label =
+                k === "number"
                   ? lang === "bn"
-                    ? `${data.docType} নাম / টাইটেল`
-                    : `${data.docType} Name / Title`
-                  : lang === "bn"
                     ? `${data.docType} নং`
                     : `${data.docType} No.`
-                : lang === "bn"
-                  ? bn
-                  : en;
-              const fieldMax = isTitleMode ? 90 : max;
-              const placeholder = k === "batch" ? "CSE 36 B" : isNumber ? (isTitleMode ? t.titlePh : "01") : undefined;
+                  : k === "docTitle"
+                    ? lang === "bn"
+                      ? `${data.docType} নাম / টাইটেল`
+                      : `${data.docType} Name / Title`
+                    : lang === "bn"
+                      ? bn
+                      : en;
+              const placeholder = k === "batch" ? "CSE 36 B" : k === "number" ? "01" : k === "docTitle" ? t.titlePh : undefined;
               return (
                 <div key={k} className="grid gap-1 text-sm font-medium">
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <label htmlFor={`cover-${k}`}>
-                      {label} <span className="text-red-500">*</span>
-                    </label>
-                    {isNumber && (
-                      <div className="inline-flex rounded-lg border border-slate-200 bg-white/80 p-0.5 text-xs font-semibold dark:border-white/10 dark:bg-white/5" role="group" aria-label="Number or Title">
-                        {(["no", "title"] as const).map((m) => (
-                          <button
-                            key={m}
-                            type="button"
-                            aria-pressed={data.numberMode === m}
-                            onClick={() => setData({ ...data, numberMode: m })}
-                            className={`rounded-md px-2 py-0.5 transition ${data.numberMode === m ? "bg-brand-gradient text-white shadow-sm" : "text-slate-600 hover:text-brand dark:text-slate-300"}`}
-                          >
-                            {m === "no" ? t.modeNo : t.modeTitle}
-                          </button>
-                        ))}
-                      </div>
+                  <label htmlFor={`cover-${k}`}>
+                    {label}{" "}
+                    {isRequired ? (
+                      <span className="text-red-500">*</span>
+                    ) : (
+                      <span className="text-xs font-normal text-slate-400">({t.opt})</span>
                     )}
-                  </div>
+                  </label>
                   <input
                     id={`cover-${k}`}
                     className={`${input} ${err ? "border-red-400" : ""}`}
                     type={type ?? "text"}
                     value={data[k]}
-                    maxLength={fieldMax}
-                    required
+                    maxLength={max}
+                    required={isRequired}
                     aria-invalid={err}
                     placeholder={placeholder}
                     onChange={(e) => setData({ ...data, [k]: e.target.value })}
                   />
-                  {err && <span className="text-xs text-red-500">{t.req}</span>}
+                  {err && <span className="text-xs text-red-500">{isNoOrTitle ? t.noOrTitleErr : t.req}</span>}
                 </div>
               );
             })}
